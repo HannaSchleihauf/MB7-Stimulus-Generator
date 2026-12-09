@@ -15,6 +15,8 @@ That is why it can be hosted for free on GitHub Pages.
 
 ## Using it
 
+A full explanation of every setting is in the **[user guide](GUIDE.md)**.
+
 1. **Section 1:** set how many stimuli you want.
    * *Unique objects (pool)*: groups (e.g. simple = 2 parts, complex = 5 parts)
      with a minimum feature distance between any two objects.

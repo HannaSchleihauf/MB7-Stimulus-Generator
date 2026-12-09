@@ -1,0 +1,367 @@
+# User guide: Fribble Stimulus Generator
+
+This guide explains every setting in the web app, what it changes in the
+stimuli, and what you get in the download.
+
+**Open the app:** <https://hannaschleihauf.github.io/MB7-Stimulus-Generator/>
+
+Contents:
+
+1. [How the app works](#how-the-app-works)
+2. [The screen](#the-screen)
+3. [Settings, section by section](#settings-section-by-section)
+4. [Buttons](#buttons)
+5. [The downloaded ZIP](#the-downloaded-zip)
+6. [Recipes](#recipes)
+7. [Troubleshooting](#troubleshooting)
+
+---
+
+## How the app works
+
+Every stimulus is a **list of features**, not a picture:
+
+* a **body**: one of 13 shapes, a colour, and its width, height and depth
+* a number of **parts** attached to the body. Each part has a type (horn, fork,
+  loop, …), a position on the body, a colour, a length, a thickness, a bend and
+  a twist.
+* two **eyes** on the front of the body (only in the Social and Scrambled
+  versions)
+
+The settings decide which feature values are allowed and how they are drawn.
+The app draws the features for every object, builds the 3D object from them,
+and renders it from the chosen viewpoints.
+
+**Reproducibility:** the same settings with the same **random seed** always give
+exactly the same stimulus set, on any computer. Save the settings file
+together with your stimuli.
+
+**Feature distance** is how similarity between two objects is measured. It
+counts the features in which they differ:
+
+| Feature | Adds |
+|---|---|
+| different body shape | +1 |
+| different body colour | +1 |
+| each part type one object has and the other does not | +1 |
+
+Examples: two simple objects (2 parts each) can differ by 0 to 4 features; two
+complex objects (5 parts each) by 0 to 7. Part positions, part colours and the
+continuous features (sizes, bend, …) are **not** counted.
+
+---
+
+## The screen
+
+| Area | What it shows |
+|---|---|
+| **Left panel** | All settings, in nine sections (explained below). Changes take effect immediately. |
+| **3D preview** (top right) | The selected object. Drag to rotate it. The buttons switch between *Non-social*, *Social* and *Scrambled*; the drop-down shows each view. *reset view* returns to the camera used for export. Next to it is a text description of the object. |
+| **Status line** | Number of objects and images, and for each group the smallest, largest and mean feature distance between its objects. **Yellow boxes** are warnings (the set was made, but a constraint could not be met fully). **Red boxes** are errors (no set can be made with these settings). |
+| **Thumbnails** | The first 60 objects in the first view (Social version if selected). Click one to show it in the 3D preview. Hover to see its features. |
+| **Bottom bar** | Generate, cancel, export and progress. |
+
+The app remembers your settings in this browser. Use *Save settings* to keep
+them permanently or share them.
+
+---
+
+## Settings, section by section
+
+Default values are shown in brackets.
+
+### 1 · How many stimuli
+
+**design**: choose one of two ways to build the set.
+
+* **unique objects (pool)**: one or more groups of different objects. Use this
+  for most studies.
+* **similarity families**: prototypes plus variants with a controlled number of
+  changed features. Use this when you need *graded similarity*.
+
+**random seed** [1]: a number that fixes all random choices. 🎲 picks a new one.
+Changing the seed with otherwise identical settings gives a new set with the
+same properties.
+
+#### Pool mode: the groups table
+
+One row per group of objects. Two groups are preset; *+ add group* adds more,
+and × removes one.
+
+| Column | Meaning | Default (simple / complex) |
+|---|---|---|
+| **group** | Name of the group. Used for folder names in contact sheets and in the tables. | simple / complex |
+| **ID prefix** | Letter(s) that start the object IDs (S001, S002, …). | S / C |
+| **number** | How many different objects in this group. | 20 / 20 |
+| **parts** | Parts per object. This defines "complexity". | 2 / 5 |
+| **min. distance** | Any two objects in the group must differ in at least this many features (see feature distance above). Higher means more dissimilar objects, but the feature space can run out. The app then shows a warning. | 2 / 3 |
+| **slot spacing °** | Minimum angle between two parts on the same body, so that parts do not crowd together. With many parts the app lowers it automatically and shows a warning. | 80 / 40 |
+
+**Nested complexity** [off]: when ticked, the objects of the second and later
+groups are *the objects of the first group with extra parts added*. For
+example, C001 has the same body and the same two parts as S001, plus three
+more. Use this to compare simple and complex versions of the same identity.
+Without it, simple and complex objects are unrelated.
+
+#### Families mode
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **families** | Number of prototypes (F01, F02, …). | 5 |
+| **parts per object** | Parts on every object in the families. | 5 |
+| **variants per level** | How many variants are made for each level. | 2 |
+| **changed features per variant (levels)** | How many features each variant changes, e.g. `1, 2, 3`. A level-2 variant differs from its prototype in exactly 2 features. | 1, 2, 3 |
+| **features that may change** | Which features variants may change: *body shape*, *body colour* and/or *part types* (each part counts as one feature). | all three |
+
+Object IDs show the design: `F03_P` is the prototype of family 3;
+`F03_d2_1` is the first variant of family 3 that differs in 2 features.
+Everything that is not changed (part positions, part colours, sizes, bend, …)
+is identical to the prototype.
+
+#### how feature values are drawn
+
+* **balanced** [default]: each allowed value is used about equally often across
+  each group, in proportion to its weight. With 13 body shapes and a group of
+  26 objects, every shape appears twice. Best for counterbalancing.
+* **random**: each object draws independently, with probability proportional to
+  the weights. Frequencies then vary by chance.
+
+### 2 · Body shapes
+
+The 13 body shapes: box, hexprism (six-sided column), pentaprism (house
+shape), wedge, pyramid, icosphere (faceted ball), egg, cylinder, cone_trunc
+(truncated cone), pear, dome, torus (ring), bean (arch).
+
+* **Tick box**: allow or exclude the shape.
+* **Number**: its relative weight. A shape with weight 2 is used twice as often
+  as one with weight 1; 0 is the same as unticked.
+* **all on / all off**: quick selection.
+
+To **keep the body constant**, tick only one shape (and, in section 5, only one
+colour).
+
+### 3 · Part types
+
+The 13 part types: horn (curved, tapering), peg (stepped cylinder), knob (stalk
+with ball), fork (Y shape), loop (ring on a stalk), spiral, zigzag, hook,
+spike (cone), fin (flat triangle), paddle (flat blade on a stalk), cluster
+(bunch of balls), disc (flat cap on a stalk).
+
+Tick boxes and weights work as in section 2. **The parts on one object are
+always of different types**, so at least as many types must be ticked as an
+object has parts.
+
+### 4 · Attachment positions
+
+The eight places on the body where parts can sit: top, upper left, upper
+right, left, right, lower left, lower right, bottom. All of them point
+sideways or slightly backwards; **the front is always kept free for the
+eyes.** Untick a position to exclude it (for example *bottom*, if parts below
+the body look like legs). There must be at least as many positions as parts.
+
+### 5 · Colours
+
+The app makes its own colour palette:
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **number of colours** | How many hues, evenly spaced around the colour wheel. | 10 |
+| **lightness (OKLab L)** | Perceptual lightness of *every* colour (0 = black, 1 = white). All colours share it, so colour choice hardly affects luminance, which matters for pupillometry. | 0.70 |
+| **max. saturation** | Upper limit on colour strength. Some hues are automatically made less saturated so they can be displayed at the chosen lightness. | 0.16 |
+| **first hue °** | Rotates the colour wheel, giving a different set of hues. | 20 |
+
+Below these, each colour has a tick box and a weight (as in section 2). Names
+such as "red" or "teal" are assigned automatically from the hue.
+
+**part colours**: how parts are coloured.
+
+* **different from the body (balanced)** [default]: every part gets a colour
+  other than the body colour.
+* **one colour for all parts, different from the body**: all parts of an object
+  share one colour.
+* **same as the body**: monochrome objects.
+* **any colour**: parts may also have the body colour.
+
+### 6 · Proportions and part shape
+
+Here you choose how the *continuous* features vary. Each one has a
+distribution:
+
+* **fixed value**: always the same value, so the feature is held constant.
+* **uniform**: any value between *min* and *max* is equally likely.
+* **normal (truncated)**: values cluster around *mean*, with spread *sd*.
+  Values outside *min*–*max* are redrawn.
+
+| Feature | What it changes | Default (uniform) |
+|---|---|---|
+| **Body width** | Stretches the body sideways (1 = unchanged). | 0.88 – 1.12 |
+| **Body height** | Stretches the body vertically. | 0.88 – 1.12 |
+| **Body depth** | Thickness of the body front-to-back. | 0.85 – 1.10 |
+| **Part length** | Length of each part; 1 ≈ half the body height. | 0.80 – 1.15 |
+| **Part thickness** | Radius of tube-like parts, in body units (body ≈ 2 units tall). | 0.09 – 0.12 |
+| **Part bend** | How strongly horns curve and fins lean. The direction (left or right) is random. | 0.4 – 1.0 |
+| **Part twist** | Rotation of a part around its own axis, in degrees; 0 means parts bend within the picture plane. | −25 – 25 |
+
+Body width and height change the **proportions**, not the overall size: every
+object is later scaled to the same image area (section 8).
+
+### 7 · Eyes and conditions
+
+**Conditions**: which versions of each object are exported.
+
+* **Non-social**: the object without eyes.
+* **Social (eyes)**: two eyes side by side on the front, in a face-like
+  arrangement.
+* **Scrambled**: the *same two eye elements* (same size, colour and shading) on
+  the front, but placed so they do not form a face: one low on one side, one
+  high on the other. These positions differ randomly between objects. This
+  condition controls for the low-level features and the light the eyes add.
+
+Social and Non-social images of the same object are **identical except for the
+eye pixels**. The same is true for Scrambled versus Non-social.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **eye radius** | Size of each eye, in 3D units. Eyes have the same pixel size in every image. | 0.16 |
+| **eye spacing** | Distance from the middle of the body to each eye, in 3D units. Larger values set the eyes wider apart. | 0.30 |
+| **eye height** | Height of the eyes on the body: 0 = bottom, 1 = top. | 0.66 |
+
+If the requested spot is not on a visible, front-facing part of the body (for
+example on a narrow pyramid tip), the eye moves to the nearest suitable spot.
+
+### 8 · Views, camera and image
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **views** | The viewpoints to export, written `name: degrees`, separated by commas. Degrees are the rotation relative to the original view (negative = turned left). The name is used in the file names. | `a_original: 0, b_left30: -30, c_right30: 30` |
+| **base turn °** | How far the original view is turned away from straight-on, so that the object is seen in a 3/4 view. | 22 |
+| **camera elevation °** | How far the camera looks down on the object. | 12 |
+| **frame width** | How much of the 3D scene the camera sees. Because object size is set separately, this mainly changes perspective and the size of the eyes relative to the object (wider = relatively smaller eyes). Usually leave as is. | 6 |
+| **width / height px** | Image size in pixels. | 800 × 600 |
+| **background** | Background colour. Use the background of your experiment screen, because it enters the luminance calculation. | black |
+| **object size** | Fraction of the image the object covers (averaged over the views). Every object is scaled to this, so all objects look equally large. 0 switches this off. | 0.13 |
+| **anti-aliasing** | Edge smoothing. 2× is recommended; 3× is slower and only slightly smoother. | 2× |
+
+### 9 · Luminance matching
+
+For pupillometry, every image should have the same mean luminance. The app
+achieves this by making each object slightly brighter or darker, like a camera
+exposure change; the background stays untouched.
+
+**mode**
+
+* **per object & view** [default]: one brightness factor per object and view,
+  shared by all its conditions. Social and Non-social then stay identical
+  outside the eyes. Social and Scrambled hit the target within about ±0.5%.
+  Non-social images are a few percent darker, because they lack the light the
+  eyes add.
+* **per image**: every image hits the target exactly, but Social and
+  Non-social then also differ very slightly outside the eyes.
+* **off**: no matching.
+
+**target mean relative luminance**
+
+* **auto** [default]: the target is set by the dimmest image of the set, so
+  images are only ever darkened and nothing is overexposed.
+* **a number** (e.g. `0.0213`): use a fixed target. **If you make several
+  batches for one study, use the same fixed number for all of them**:
+  generate the first batch with *auto*, read `target_rel_luminance` in its
+  `summary.json`, and enter that number for the later batches.
+
+Luminance here is computed from the image values (relative luminance, 0–1).
+The actual light coming from a screen depends on the monitor, so check the
+display with a photometer.
+
+---
+
+## Buttons
+
+| Button | What it does |
+|---|---|
+| **Generate & download ZIP** | Renders every object, view and condition at full quality and downloads a ZIP. With target *auto*, the app renders everything twice: once to measure luminance, once to save. 200 objects take about 1–3 minutes. Keep the tab open and visible while it runs. |
+| **Cancel** | Stops a running generation. |
+| **Export spec only** | Downloads only the settings and the feature tables, without images. Useful for planning, or for rendering with the Blender pipeline in this repository. |
+| **Save settings** | Downloads the current settings as a `.json` file. |
+| **Load settings** | Loads a settings file, for example one from a colleague or from an earlier ZIP. Loading it with the same seed reproduces that set exactly. |
+| **Reset** | Returns all settings to the defaults. |
+
+---
+
+## The downloaded ZIP
+
+| Item | Content |
+|---|---|
+| `Non-social/`, `Social/`, `Scrambled/` | The stimuli: `<object ID>_<view>.png`. Files with the same name in different folders are counterparts. |
+| `Eye masks/` | White = pixels that differ between the Social and Non-social image (the eyes). |
+| `Contact sheets/` | Overview images of all objects in the first view, one sheet per group. |
+| `settings.json` | The exact settings. Load it in the app to reproduce the set. |
+| `spec.json` | All features of every object (machine-readable; also used by the Blender pipeline). |
+| `features.csv` | One row per object: group, family, body shape, body colour, body proportions, and for each part its type, position, colour, length, thickness, bend and twist. Use it to counterbalance stimulus properties across conditions. |
+| `distances.csv` | Feature distance between every pair of objects. |
+| `metrics.csv` | One row per image (columns below). |
+| `summary.json` | Overall checks: luminance range, target, number of images with clipping or touching the border, feature-distance summary and warnings. |
+| `failed.txt` | Only present if some objects could not be built; lists them with the reason. |
+
+**`metrics.csv` columns**
+
+| Column | Meaning |
+|---|---|
+| `scale_factor` | Brightness factor applied for luminance matching (1 = unchanged). |
+| `mean_rel_luminance` | Mean relative luminance of the whole image (0–1). |
+| `target_rel_luminance` | The target it was matched to. |
+| `object_mean_rel_luminance` | Mean luminance of the object pixels only. |
+| `object_area_fraction` | Fraction of the image covered by the object. |
+| `rms_contrast` | Standard deviation of luminance across the image. |
+| `clipped_pixel_fraction` | Fraction of overexposed pixels (should be 0). |
+| `touches_border` | Whether the object touches the image edge (should be false). |
+| `bbox` | Bounding box of the object in pixels (left, top, right, bottom). |
+| `pixels_differing_from_nonsocial` | Number of pixels that differ from the Non-social counterpart (Social rows only). |
+| `sha256` | Fingerprint of the file, to check that files have not changed. |
+
+---
+
+## Recipes
+
+**A standard set: 100 simple and 100 complex objects**
+Pool mode, set *number* to 100 in both rows, keep the other defaults, then
+Generate.
+
+**Vary only the parts, keep the body constant**
+Section 2: tick only one shape. Section 5: tick only one colour. In the groups
+table set *min. distance* to at most the number of parts (because body shape
+and colour no longer differ).
+
+**Simple and complex versions of the same objects**
+Pool mode, set both groups to the same number, tick *Nested complexity*.
+
+**Graded similarity (e.g. for habituation and test)**
+Families mode, levels `1, 2, 3` (or more). Each variant differs from its
+prototype in exactly the stated number of features.
+
+**Objects that differ only in body shape**
+Families mode, under *features that may change* tick only *body shape*, levels
+`1`.
+
+**Several batches for one study**
+Make the first batch with luminance target *auto*. Copy `target_rel_luminance`
+from its `summary.json` into section 9 for all later batches, change only the
+seed (or the counts), and keep everything else the same.
+
+**Counterbalancing stimuli across conditions**
+Use `features.csv` to sort objects by body shape, body colour or part types,
+then assign them so that each condition gets a similar mix. `distances.csv`
+lets you check how similar the objects within each condition are.
+
+---
+
+## Troubleshooting
+
+| Message or problem | What to do |
+|---|---|
+| *could not keep every pair ≥ N features apart* | The feature space is too small for that many objects. Lower *min. distance*, allow more body shapes, part types or colours, or make fewer objects. |
+| *Slot spacing reduced …* | Too many parts for the spacing. Harmless; lower *slot spacing* yourself to remove the warning. |
+| *No allowed option left …* / *Cannot place N parts …* | Not enough shapes, part types, colours or positions are switched on for the number of parts. |
+| *Cannot change k features* (families) | The level is higher than the number of features allowed to change. Tick more features or lower the level. |
+| A thumbnail has a red border | That object could not be built (hover for the reason); it will be listed in `failed.txt`. Usually a different seed helps. |
+| Nothing appears / WebGL error | Use a recent Chrome, Edge, Firefox or Safari, with hardware acceleration enabled. The app needs an internet connection to load its 3D library. |
+| Download is very slow or the browser runs out of memory | Very large sets (thousands of images) make large ZIPs. Generate in several batches with fixed seeds and target. |

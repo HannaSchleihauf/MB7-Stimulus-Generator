@@ -12,7 +12,8 @@ This repository has two parts:
 | **Blender pipeline** | this folder (`design.py`, `render_blender.py`, `postprocess.py`) | Rendering in Blender instead. It reads the same `spec.json` files the web app exports. |
 
 The rest of this README describes the Blender pipeline. The web app is described
-in [`docs/README.md`](docs/README.md).
+in [`docs/README.md`](docs/README.md), and every setting is explained in the
+**[user guide](docs/GUIDE.md)**.
 
 ## Blender pipeline
 
