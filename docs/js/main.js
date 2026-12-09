@@ -3,6 +3,7 @@ import {
   featuresCSV, distancesCSV, distanceSummary, specJSON,
 } from './design.js';
 import { FribbleRenderer } from './render.js';
+import { INFO } from './info.js';
 import { over, lumParts, finalize, diffMask, toPNG, toThumb, contactSheet, toCSV, sha256, hexToLinear } from './post.js';
 
 const $ = s => document.querySelector(s);
@@ -17,6 +18,32 @@ const el = (tag, attrs = {}, ...kids) => {
   return e;
 };
 const pretty = s => s.replace(/_/g, ' ');
+
+// ---------------------------------------------------------------- (i) buttons
+let infoOpen = null;
+function closeInfo() { $('#infopop')?.remove(); infoOpen = null; }
+function infoBtn(key, title) {
+  if (!INFO[key]) return null;
+  return el('button', { type: 'button', class: 'info', 'aria-label': `What does “${title || key}” do?`, title: 'What does this do?',
+    onclick: e => {
+      e.preventDefault(); e.stopPropagation();
+      if (infoOpen === e.currentTarget) { closeInfo(); return; }
+      closeInfo();
+      const btn = infoOpen = e.currentTarget;
+      const pop = el('div', { id: 'infopop', role: 'dialog' },
+        el('div', { class: 'ihead' }, el('b', {}, title || pretty(key.replace(/^\w+:/, ''))), el('button', { type: 'button', class: 'iclose', 'aria-label': 'close', onclick: closeInfo }, '×')),
+        ...INFO[key].split(/\n\s*\n/).map(t => el('p', {}, t.trim())));
+      pop.addEventListener('click', ev => ev.stopPropagation());
+      document.body.append(pop);
+      const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+      const left = Math.max(8, Math.min(r.left - 12, innerWidth - pw - 8));
+      const top = r.bottom + 6 + ph < innerHeight ? r.bottom + 6 : Math.max(8, r.top - ph - 6);
+      pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    } }, 'i');
+}
+document.addEventListener('click', closeInfo);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+document.addEventListener('scroll', closeInfo, true);
 
 let S = loadStored() || defaultSettings();
 let design = null;
@@ -42,19 +69,22 @@ function numInput(path, opts = {}) {
   return el('input', { type: 'number', value: get(path), step: opts.step ?? 'any', min: opts.min, max: opts.max, class: opts.cls || '',
     onchange: e => { const v = parseFloat(e.target.value); if (!Number.isNaN(v)) set(path, opts.int ? Math.round(v) : v); } });
 }
-function field(label, input, hint) {
-  return el('label', { class: 'field' }, el('span', { class: 'lbl' }, label), input, hint ? el('span', { class: 'hint' }, hint) : null);
+function field(label, input, hint, key = label) {
+  return el('div', { class: 'field' }, el('span', { class: 'lblrow' }, el('span', { class: 'lbl' }, label), infoBtn(key, label)),
+    input, hint ? el('span', { class: 'hint' }, hint) : null);
 }
 function select(path, options, onAfter) {
   const s = el('select', { onchange: e => { set(path, e.target.value); onAfter?.(); } },
     options.map(([v, t]) => el('option', { value: v, selected: get(path) === v }, t)));
   return s;
 }
-function check(path, label, onAfter) {
-  return el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!get(path), onchange: e => { set(path, e.target.checked); onAfter?.(); } }), label);
+function check(path, label, onAfter, key = label, title = label) {
+  return el('span', { class: 'checkwrap' },
+    el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!get(path), onchange: e => { set(path, e.target.checked); onAfter?.(); } }), label),
+    infoBtn(key, title));
 }
 
-function weightTable(path, keys, swatches) {
+function weightTable(path, keys, swatches, infoPrefix, tableInfo = 'weights') {
   const tbl = el('div', { class: 'wtable' });
   const row = k => {
     const w = get(path)[k] ?? 1;
@@ -63,11 +93,12 @@ function weightTable(path, keys, swatches) {
     const cb = el('input', { type: 'checkbox', checked: w > 0,
       onchange: e => { const v = e.target.checked ? 1 : 0; get(path)[k] = v; num.value = v; changed(); } });
     return el('div', { class: 'wrow' }, cb, swatches ? el('span', { class: 'sw', style: `background:${swatches[k]}` }) : null,
-      el('span', { class: 'wname' }, pretty(k)), num);
+      el('span', { class: 'wname' }, pretty(k), infoPrefix ? infoBtn(infoPrefix + k, pretty(k)) : null), num);
   };
   keys.forEach(k => tbl.append(row(k)));
   const all = v => () => { keys.forEach(k => { get(path)[k] = v; }); changed(); renderSettings(); };
-  return el('div', {}, el('div', { class: 'mini' }, el('button', { onclick: all(1) }, 'all on'), el('button', { onclick: all(0) }, 'all off')), tbl);
+  return el('div', {}, el('div', { class: 'mini' }, el('button', { onclick: all(1) }, 'all on'), el('button', { onclick: all(0) }, 'all off'),
+    el('span', { class: 'hint' }, 'tick = allowed · number = weight'), infoBtn(tableInfo, tableInfo === 'weights' ? 'Ticks and weights' : 'Colours')), tbl);
 }
 
 function distRow(key) {
@@ -82,8 +113,8 @@ function distRow(key) {
       field('min', numInput(p + '.min')), field('max', numInput(p + '.max')));
   };
   draw();
-  return el('div', { class: 'dist' }, el('div', { class: 'dhead' }, el('b', {}, label), el('span', { class: 'hint' }, hint)),
-    select(p + '.dist', [['fixed', 'fixed value'], ['uniform', 'uniform'], ['normal', 'normal (truncated)']], draw), params);
+  return el('div', { class: 'dist' }, el('div', { class: 'dhead' }, el('b', {}, label), infoBtn(label), el('span', { class: 'hint' }, hint)),
+    el('div', { class: 'lblrow' }, select(p + '.dist', [['fixed', 'fixed value'], ['uniform', 'uniform'], ['normal', 'normal (truncated)']], draw), infoBtn('distribution', 'Distribution types')), params);
 }
 
 // ---------------------------------------------------------------- settings UI
@@ -98,7 +129,7 @@ function renderSettings() {
   root.replaceChildren();
 
   const groupsTable = el('table', { class: 'groups' },
-    el('tr', {}, ['group', 'ID prefix', 'number', 'parts', 'min. distance', 'slot spacing °', ''].map(h => el('th', {}, h))),
+    el('tr', {}, ['group', 'ID prefix', 'number', 'parts', 'min. distance', 'slot spacing °', ''].map(h => el('th', {}, h, h ? infoBtn(h) : null))),
     S.groups.map((g, i) => el('tr', {},
       el('td', {}, el('input', { value: g.name, class: 'txt', onchange: e => { g.name = e.target.value; changed(); } })),
       el('td', {}, el('input', { value: g.prefix, class: 'txt short', onchange: e => { g.prefix = e.target.value; changed(); } })),
@@ -112,7 +143,7 @@ function renderSettings() {
     groupsTable,
     el('button', { onclick: () => { S.groups.push({ name: 'group' + (S.groups.length + 1), prefix: 'G' + (S.groups.length + 1), count: 10, parts: 3, minDistance: 2, minSlotAngle: 60 }); changed(); renderSettings(); } }, '+ add group'),
     el('p', { class: 'hint' }, 'Min. distance = minimum number of differing features between any two objects of a group (body shape + body colour + part types not shared). Slot spacing = minimum angle between parts on one body.'),
-    check('nested', 'Nested complexity: later groups are the first group’s objects with extra parts added (same body, same first parts)'));
+    check('nested', 'Nested complexity: later groups are the first group’s objects with extra parts added (same body, same first parts)', null, 'nested', 'Nested complexity'));
 
   const fam = el('div', { class: S.mode === 'families' ? '' : 'hidden' },
     el('div', { class: 'row' }, field('families', numInput('families.count', { min: 1, int: true })),
@@ -120,8 +151,8 @@ function renderSettings() {
       field('variants per level', numInput('families.perLevel', { min: 1, int: true }))),
     field('changed features per variant (levels)', el('input', { class: 'txt', value: S.families.levels.join(', '),
       onchange: e => { S.families.levels = e.target.value.split(/[ ,;]+/).map(Number).filter(x => x > 0); changed(); } }), 'e.g. 1, 2, 3 = variants that differ from their prototype in exactly 1, 2 or 3 features'),
-    el('div', { class: 'row' }, el('span', { class: 'lbl' }, 'features that may change:'),
-      check('families.mutable.bodyShape', 'body shape'), check('families.mutable.bodyColor', 'body colour'), check('families.mutable.partType', 'part types')));
+    el('div', { class: 'row' }, el('span', { class: 'lblrow' }, el('span', { class: 'lbl' }, 'features that may change:'), infoBtn('features that may change')),
+      check('families.mutable.bodyShape', 'body shape', null, ''), check('families.mutable.bodyColor', 'body colour', null, ''), check('families.mutable.partType', 'part types', null, '')));
 
   root.append(
     section('1 · How many stimuli', true,
@@ -133,12 +164,12 @@ function renderSettings() {
       field('how feature values are drawn', select('sampling', [['balanced', 'balanced — each value used about equally often (respecting weights)'], ['weighted', 'random — independent draws with probability ∝ weight']]))),
 
     section('2 · Body shapes', false, el('p', { class: 'hint' }, 'Tick the shapes to use; the number is the relative weight. Ticking only one shape keeps the body constant.'),
-      weightTable('bodies', BODIES)),
+      weightTable('bodies', BODIES, null, 'body:')),
 
-    section('3 · Part types', false, el('p', { class: 'hint' }, 'Parts on one object are always of different types.'), weightTable('parts', PARTS)),
+    section('3 · Part types', false, el('p', { class: 'hint' }, 'Parts on one object are always of different types.'), weightTable('parts', PARTS, null, 'part:')),
 
     section('4 · Attachment positions', false, el('p', { class: 'hint' }, 'Positions on the body where parts can sit (the front is kept free for the eyes).'),
-      weightTable('slots', Object.keys(SLOTS))),
+      weightTable('slots', Object.keys(SLOTS), null, 'slot:')),
 
     section('5 · Colours', false,
       el('div', { class: 'row' },
@@ -147,7 +178,7 @@ function renderSettings() {
         field('max. saturation', numInput('palette.maxC', { min: 0, max: 0.3, step: 0.01 })),
         field('first hue °', numInput('palette.hueStart', { min: 0, max: 360 }))),
       el('p', { class: 'hint' }, 'All colours have the same perceptual lightness and differ only in hue, so colour hardly changes luminance.'),
-      weightTable('colorWeights', Object.keys(palette).map(k => { if (S.colorWeights[k] === undefined) S.colorWeights[k] = 1; return k; }), palette),
+      weightTable('colorWeights', Object.keys(palette).map(k => { if (S.colorWeights[k] === undefined) S.colorWeights[k] = 1; return k; }), palette, null, 'colours'),
       field('part colours', select('partColorRule', [['different', 'different from the body (balanced)'], ['single', 'one colour for all parts, different from the body'], ['same', 'same as the body'], ['any', 'any colour']]))),
 
     section('6 · Proportions and part shape', false,
@@ -216,6 +247,7 @@ function updateDesign() {
   const nConds = Object.values(S.conditions).filter(Boolean).length;
   const nImgs = design.objects.length * S.views.length * nConds;
   $('#stats').replaceChildren(
+    infoBtn('stats', 'Status line'),
     el('b', {}, `${design.objects.length} objects → ${nImgs} images`),
     ` (${S.views.length} views × ${nConds} conditions)`,
     ...Object.entries(ds).map(([g, d]) => el('span', { class: 'pill' }, d.min !== undefined
@@ -488,6 +520,9 @@ function init() {
   }
   if (!R.floatOK) $('#messages').append(el('div', { class: 'err' }, 'This browser cannot render floating-point images (needed for accurate luminance). Please use a recent Chrome, Edge, Firefox or Safari.'));
   R.enablePreview($('#preview3d'));
+  $('.vcontrols').append(infoBtn('preview', '3D preview'));
+  $('#generate').after(infoBtn('generate', 'Generate & download ZIP'));
+  $('#exportspec').after(infoBtn('exportspec', 'Export spec only'));
   renderSettings();
   fillViewSelect();
   document.querySelectorAll('input[name=pcond]').forEach(r => r.addEventListener('change', drawPreview));

@@ -1,0 +1,170 @@
+// Explanations shown by the (i) buttons. Keys are the labels used in the app
+// (or 'body:<shape>', 'part:<type>', 'slot:<position>' for list items).
+// Paragraphs are separated by blank lines. Keep in step with GUIDE.md.
+
+export const INFO = {
+  // ---- 1 · How many stimuli
+  'design': `Unique objects (pool): one or more groups of different objects. Use this for most studies.
+
+Similarity families: prototypes plus variants that differ from their prototype in an exact number of features. Use this when you need graded similarity.`,
+  'random seed': `A number that fixes every random choice. The same settings with the same seed always give exactly the same stimulus set, on any computer.
+
+Change it (or press 🎲) to get a new set with the same properties. Default: 1.`,
+  'group': 'Name of the group. Used in the tables (features.csv, metrics.csv) and for the contact sheets.',
+  'ID prefix': 'Letters at the start of each object ID, e.g. S gives S001, S002, …',
+  'number': 'How many different objects this group contains. Default: 20.',
+  'parts': `Number of parts attached to each body. This is what makes an object simple or complex.
+
+The parts on one object are always of different types. Defaults: simple 2, complex 5.`,
+  'min. distance': `Any two objects in this group must differ in at least this many features.
+
+Feature distance = different body shape (+1) + different body colour (+1) + each part type that one object has and the other does not (+1).
+
+Higher values give more dissimilar objects. If the feature space is too small for the number of objects, a warning appears. Defaults: simple 2, complex 3.`,
+  'slot spacing °': 'Minimum angle between two parts on the same body, so that parts do not crowd together. If the parts do not fit, it is lowered automatically and a warning appears. Defaults: simple 80°, complex 40°.',
+  'nested': `When ticked, the objects of the second and later groups are the first group's objects with extra parts added. For example, C001 has the same body and the same parts as S001, plus three more.
+
+Use this to compare simple and complex versions of the same identity. When unticked, the groups are unrelated objects.`,
+  'families': 'Number of prototype objects (F01, F02, …). Each prototype gets its own set of variants. Default: 5.',
+  'parts per object': 'Number of parts on every object in the families. Default: 5.',
+  'variants per level': 'How many different variants are made for each level of change. Default: 2.',
+  'changed features per variant (levels)': `How many features each variant changes relative to its prototype, e.g. "1, 2, 3".
+
+IDs show the design: F03_d2_1 = family 3, 2 features changed, first variant. Everything that is not changed (part positions, part colours, sizes, bend …) stays identical to the prototype.`,
+  'features that may change': `Which features variants are allowed to change. Each part type counts as one feature (a 5-part object has 5 part-type features).
+
+A level cannot be higher than the number of features allowed to change.`,
+  'how feature values are drawn': `Balanced (default): each allowed value is used about equally often within each group, in proportion to its weight. With 13 body shapes and a group of 26 objects, every shape appears twice. Best for counterbalancing.
+
+Random: each object draws independently, with probability proportional to the weights, so frequencies vary by chance.`,
+
+  // ---- weights (sections 2–5)
+  'weights': `Tick to allow an item, untick to exclude it.
+
+The number is its relative weight: an item with weight 2 is used twice as often as one with weight 1; 0 excludes it.
+
+Tick only one item to keep that feature constant across all objects.`,
+
+  // ---- 2 · Body shapes
+  'body:box': 'Rectangular block with a flat front.',
+  'body:hexprism': 'Upright six-sided column with a flat front.',
+  'body:pentaprism': 'Block with a pointed roof (house shape).',
+  'body:wedge': 'Triangular block, wide at the bottom, narrowing to a ridge at the top.',
+  'body:pyramid': 'Four-sided pyramid.',
+  'body:icosphere': 'Faceted ball made of flat triangles.',
+  'body:egg': 'Smooth egg shape, wider at the bottom.',
+  'body:cylinder': 'Smooth upright cylinder.',
+  'body:cone_trunc': 'Cone with its tip cut off: wide at the bottom, narrower at the top.',
+  'body:pear': 'Smooth pear shape: wide bottom, narrow neck.',
+  'body:dome': 'Rounded dome on a short straight base.',
+  'body:torus': 'Thick ring lying flat (doughnut shape).',
+  'body:bean': 'Thick curved arch (bean or banana shape).',
+
+  // ---- 3 · Part types
+  'part:horn': 'Curved tube that tapers to a point. Its curvature is set by "Part bend".',
+  'part:peg': 'Short cylinder with a wider cap (stepped).',
+  'part:knob': 'Thin stalk ending in a ball.',
+  'part:fork': 'Stalk that splits into two prongs (Y shape).',
+  'part:loop': 'Stalk ending in an open ring.',
+  'part:spiral': 'Corkscrew-shaped tube.',
+  'part:zigzag': 'Square tube bent at right angles.',
+  'part:hook': 'Straight stalk that curls over at the end (J shape).',
+  'part:spike': 'Cone pointing outwards from the body.',
+  'part:fin': 'Flat triangular plate. "Part bend" makes it lean to one side.',
+  'part:paddle': 'Stalk ending in a flat rectangular blade.',
+  'part:cluster': 'Stalk ending in a bunch of small balls.',
+  'part:disc': 'Stalk ending in a flat round cap (mushroom shape).',
+
+  // ---- 4 · Attachment positions
+  'slot:top': 'On top of the body, pointing up.',
+  'slot:upper_left': 'Upper left side, pointing up and to the left.',
+  'slot:upper_right': 'Upper right side, pointing up and to the right.',
+  'slot:left': 'Left side, pointing to the left.',
+  'slot:right': 'Right side, pointing to the right.',
+  'slot:lower_left': 'Lower left side, pointing down and to the left.',
+  'slot:lower_right': 'Lower right side, pointing down and to the right.',
+  'slot:bottom': 'Underneath the body, pointing down. Parts here can look like legs.',
+
+  // ---- 5 · Colours
+  'number of colours': 'How many hues the palette has, evenly spaced around the colour wheel. Default: 10.',
+  'lightness (OKLab L)': `Perceptual lightness of every colour (0 = black, 1 = white). All colours share the same lightness and differ only in hue, so colour choice hardly changes luminance, which matters for pupillometry.
+
+Default: 0.70.`,
+  'max. saturation': 'Upper limit on colour strength. Some hues are automatically made less saturated so they can be shown at the chosen lightness. Default: 0.16.',
+  'first hue °': 'Rotates the colour wheel, giving a different set of hues. Default: 20.',
+  'colours': `The palette made from the settings above. Names are assigned automatically from the hue.
+
+Tick to allow a colour; the number is its relative weight (0 = excluded). Body colours and part colours are both drawn from the ticked colours.`,
+  'part colours': `Different from the body (default): every part gets a colour other than the body colour.
+
+One colour for all parts: all parts of an object share one colour, different from the body.
+
+Same as the body: monochrome objects.
+
+Any colour: parts may also have the body colour.`,
+
+  // ---- 6 · Proportions and part shape
+  'distribution': `Fixed value: always the same value, so the feature is held constant.
+
+Uniform: any value between min and max is equally likely.
+
+Normal (truncated): values cluster around the mean, with spread sd; values outside min–max are redrawn.`,
+  'Body width': 'Stretches the body sideways (1 = unchanged). This changes proportions, not overall size: every object is later scaled to the same image area (section 8). Default: uniform 0.88–1.12.',
+  'Body height': 'Stretches the body vertically (1 = unchanged). Default: uniform 0.88–1.12.',
+  'Body depth': 'Thickness of the body front-to-back (1 = unchanged). Default: uniform 0.85–1.10.',
+  'Part length': 'Length of each part; 1 is about half the body height. Default: uniform 0.80–1.15.',
+  'Part thickness': 'Radius of tube-like parts, in body units (the body is about 2 units tall). Default: uniform 0.09–0.12.',
+  'Part bend': 'How strongly horns curve, hooks and zigzags turn, and fins lean. The direction (left or right) is random. Default: uniform 0.4–1.0.',
+  'Part twist': 'Rotation of a part around its own axis, in degrees. At 0 the parts bend within the picture plane, where the bend is most visible. Default: uniform −25 to 25.',
+
+  // ---- 7 · Eyes and conditions
+  'Non-social': 'Export the object without eyes.',
+  'Social (eyes)': 'Export the object with two eyes side by side on the front (face-like arrangement). Apart from the eyes, the image is identical to the Non-social image.',
+  'Scrambled (same eyes, non-face placement)': `Export the object with the same two eye elements (same size, colour and shading), placed so they do not form a face: one low on one side, one high on the other. The positions differ randomly between objects.
+
+This controls for the low-level features and the light the eyes add.`,
+  'eye radius': 'Size of each eye, in 3D units (the body is about 2 units tall). Eyes have the same pixel size in every image. Default: 0.16.',
+  'eye spacing': 'Distance from the middle of the body to each eye, in 3D units. Larger values set the eyes wider apart. Default: 0.30.',
+  'eye height': `Height of the eyes on the body: 0 = bottom, 1 = top. Default: 0.66.
+
+If the spot is not on a visible, front-facing part of the body, the eye moves to the nearest suitable spot.`,
+
+  // ---- 8 · Views, camera and image
+  'views (name: degrees)': `The viewpoints to export, written "name: degrees" and separated by commas. Degrees are the rotation relative to the original view (negative = turned left). The name is used in the file names.
+
+Default: a_original: 0, b_left30: -30, c_right30: 30.`,
+  'base turn °': 'How far the original view is turned away from straight-on, so the object is seen in a three-quarter view. Default: 22.',
+  'camera elevation °': 'How far the camera looks down on the object. Default: 12.',
+  'frame width': 'How much of the 3D scene the camera sees. Because object size is set separately, this mainly changes perspective and the size of the eyes relative to the object (wider = relatively smaller eyes). Usually leave as is. Default: 6.',
+  'width px': 'Image width in pixels. Default: 800.',
+  'height px': 'Image height in pixels. Default: 600.',
+  'background': 'Background colour of the images. Use the background of your experiment screen, because it enters the luminance calculation. Default: black.',
+  'object size': 'Fraction of the image the object covers, averaged over the views. Every object is scaled to this, so all objects look equally large. 0 switches size normalisation off. Default: 0.13.',
+  'anti-aliasing': 'Edge smoothing. 2× is recommended; 3× is slower and only slightly smoother; 1× is fastest but edges look jagged.',
+
+  // ---- 9 · Luminance matching
+  'mode': `Each object is made slightly brighter or darker (like a camera exposure change; the background stays untouched) so every image has the same mean luminance.
+
+Per object & view (default): one factor per object and view, shared by its conditions. Social and Non-social stay identical outside the eyes. Social and Scrambled hit the target within about ±0.5%; Non-social images are a few percent darker because they lack the light from the eyes.
+
+Per image: every image hits the target exactly, but Social and Non-social then also differ very slightly outside the eyes.
+
+Off: no matching.`,
+  'target mean relative luminance': `Auto (default): the target is set by the dimmest image of the set, so images are only ever darkened and nothing is overexposed.
+
+A number (e.g. 0.0213): use a fixed target. If you make several batches for one study, use the same fixed number for all of them: make the first batch with "auto", read target_rel_luminance in its summary.json, and enter that number for the later batches.
+
+Values are relative luminance (0–1) computed from the images. Check the real display with a photometer.`,
+
+  // ---- main area
+  'preview': `The selected object (click a thumbnail to choose one). Drag to rotate it.
+
+The buttons switch between Non-social, Social and Scrambled; the drop-down shows each export view. "reset view" returns to the camera used for the exported images.`,
+  'stats': `Number of objects and images, and for each group the smallest, largest and mean feature distance between its objects.
+
+Yellow boxes are warnings (the set was made, but a constraint could not be fully met). Red boxes are errors (no set can be made with these settings).`,
+  'generate': `Renders every object, view and condition at full quality and downloads a ZIP with the images, eye masks, contact sheets, settings and tables.
+
+With luminance target "auto", everything is rendered twice: once to measure luminance, once to save. 200 objects take about 1–3 minutes. Keep this tab open and visible while it runs.`,
+  'exportspec': 'Downloads only the settings and the feature tables (spec.json, features.csv, distances.csv), without images. Useful for planning, or for rendering with the Blender pipeline in the repository.',
+};

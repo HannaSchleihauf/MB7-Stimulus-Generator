@@ -61,6 +61,10 @@ continuous features (sizes, bend, …) are **not** counted.
 | **Thumbnails** | The first 60 objects in the first view (Social version if selected). Click one to show it in the 3D preview. Hover to see its features. |
 | **Bottom bar** | Generate, cancel, export and progress. |
 
+Every setting, body shape, part type and position has a small **ⓘ button**.
+Click it for a short explanation of what it does and its default value.
+Click anywhere else or press Esc to close it.
+
 The app remembers your settings in this browser. Use *Save settings* to keep
 them permanently or share them.
 

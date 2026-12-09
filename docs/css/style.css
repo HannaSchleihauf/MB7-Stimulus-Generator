@@ -58,7 +58,7 @@ table.groups td { padding: 2px 3px; }
 .dparams input[type=number] { width: 70px; }
 .hidden { display: none !important; }
 
-.btn, aside button:not(.x):not(.mini button) { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+.btn, aside button:not(.x):not(.mini button):not(.info) { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
 .btn:hover { border-color: #b9c0c8; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 .btn.ghost { background: transparent; }
@@ -97,3 +97,26 @@ footer.actions { position: sticky; bottom: 0; background: var(--bg); border-top:
 #download a { font-weight: 600; color: var(--accent); }
 body.busy aside, body.busy #thumbs { pointer-events: none; opacity: .6; }
 body.busy #generate { opacity: .5; pointer-events: none; }
+
+/* (i) buttons and their popover */
+button.info {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 16px; height: 16px; margin-left: 4px; padding: 0; border-radius: 50%;
+  border: 1px solid #9fb3d6; background: #eef3fc; color: var(--accent);
+  font: italic 600 11px/1 Georgia, "Times New Roman", serif; cursor: pointer; vertical-align: middle;
+}
+button.info:hover, button.info:focus-visible { background: var(--accent); color: #fff; border-color: var(--accent); outline: none; }
+.lblrow { display: inline-flex; align-items: center; gap: 2px; }
+.checkwrap { display: inline-flex; align-items: center; gap: 2px; }
+.wname { display: inline-flex; align-items: center; }
+.dhead { align-items: center; }
+.mini { align-items: center; }
+th button.info { width: 14px; height: 14px; font-size: 10px; margin-left: 2px; }
+#infopop {
+  position: fixed; z-index: 1000; max-width: 340px; background: #fff; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 30, 45, .18);
+  padding: 10px 12px; font-size: 13px; line-height: 1.45;
+}
+#infopop p { margin: 6px 0 0; }
+#infopop .ihead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#infopop .iclose { border: none; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted); padding: 0 2px; }
