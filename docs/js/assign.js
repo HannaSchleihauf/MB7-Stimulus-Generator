@@ -285,13 +285,13 @@ export function viewsFor(c, views) {
   return views.some(v => v.name === c.views) ? [c.views] : [views[0]?.name].filter(Boolean);
 }
 
-export function assignmentCSV(res, A, views) {
-  const rows = ['participant,condition,type,position,object_id,group,body_shape,body_color,view,file'];
+export function assignmentCSV(res, A, views, withSound = false) {
+  const rows = ['participant,condition,type,position,object_id,group,body_shape,body_color,view,file' + (withSound ? ',sound_file' : '')];
   res.participants.forEach((p, pi) => {
     const pid = A.mode === 'same' ? 'all' : String(pi + 1);
     for (const c of res.conds) {
       (p.sets[c.name] || []).forEach((o, k) => {
-        for (const v of viewsFor(c, views)) rows.push([pid, c.name, c.role, k + 1, o.id, o.complexity, o.body.shape, o.body.color, v, `${o.id}_${v}.png`].join(','));
+        for (const v of viewsFor(c, views)) rows.push([pid, c.name, c.role, k + 1, o.id, o.complexity, o.body.shape, o.body.color, v, `${o.id}_${v}.png`, ...(withSound ? [`${o.id}.wav`] : [])].join(','));
       });
     }
   });

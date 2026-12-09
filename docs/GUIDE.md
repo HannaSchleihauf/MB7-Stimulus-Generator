@@ -26,8 +26,10 @@ Every stimulus is a **list of features**, not a picture:
 * a number of **parts** attached to the body. Each part has a type (horn, fork,
   loop, …), a position on the body, a colour, a length, a thickness, a bend and
   a twist.
-* two **eyes** on the front of the body (only in the Social and Scrambled
-  versions)
+* a **face** on the front of the body: two eyes, or two eyes and a mouth (only
+  in the Social and Scrambled versions)
+* optionally a **sound**: one unique made-up syllable per object (like "wa",
+  "uf", "boing"), shared by all its views and versions
 
 The settings decide which feature values are allowed and how they are drawn.
 The app draws the features for every object, builds the 3D object from them,
@@ -35,7 +37,7 @@ and renders it from the chosen viewpoints.
 
 **Pool first, conditions second.** The app works in two separate steps:
 
-1. **The pool.** Sections 2–10 define a fixed pool of stimuli (by default 200
+1. **The pool.** Sections 2–11 define a fixed pool of stimuli (by default 200
    objects). Every object is rendered in every view (by default 5: the
    original view and 15° and 30° to each side) and in every version (Social,
    Non-social, Scrambled).
@@ -96,14 +98,14 @@ Default values are shown in brackets.
 **You can usually keep the defaults.** They give 200 very diverse stimuli
 (100 simple, 100 complex) and split them into Familiar (1), Uncertainty (10),
 Ambiguity (10) and Novelty (the rest), with a new draw for each of 20
-participants. Sections 1 and 2 are open by default. Sections 3–10 are grouped
+participants. Sections 1 and 2 are open by default. Sections 3–11 are grouped
 under **Fine-tuning (optional)**; open them only to change details.
 
 ### 1 · Condition sets
 
 This section samples the conditions of the experiment from the stimulus pool,
 for example 1 Familiar object, 10 objects in the Uncertainty box, 10 in the
-Ambiguity box, and the rest for Novelty. The pool itself (sections 2–10) is not
+Ambiguity box, and the rest for Novelty. The pool itself (sections 2–11) is not
 changed by anything in this section, so you can draw new condition sets as
 often as you like without re-rendering: *Download assignment (CSV)* in the results panel
 gives a new `assignment.csv` that refers to the image files you already have. **Within one participant, every
@@ -182,6 +184,14 @@ boxes, fewer rules, lower minimum distance, more shapes or colours).
 **random seed** [1]: a number that fixes all random choices. 🎲 picks a new one.
 Changing the seed with otherwise identical settings gives a new set with the
 same properties.
+
+**face** [eyes only]: *eyes only* or *eyes + mouth*. Applies to the Social and
+Scrambled versions; details in section 8. Switching the mouth on or off does
+not change the objects themselves.
+
+**sounds** [off]: tick *one unique sound per object* to also create a sound for
+every object. Details in section 11. Switching sounds on or off does not change
+the objects.
 
 #### Pool mode: the groups table
 
@@ -313,20 +323,23 @@ Body width, height, bend and taper change the **shape**, not the overall size:
 every object is later scaled to the same image area (section 9). Use *fixed
 value* 0 for body bend and taper if you want straight bodies.
 
-### 8 · Eyes and conditions
+### 8 · Face and conditions
 
 **Conditions**: which versions of each object are exported.
 
-* **Non-social**: the object without eyes.
+* **Non-social**: the object without a face.
 * **Social (eyes)**: two eyes side by side on the front, in a face-like
-  arrangement.
-* **Scrambled**: the *same two eye elements* (same size, colour and shading) on
-  the front, but placed so they do not form a face: one low on one side, one
-  high on the other. These positions differ randomly between objects. This
-  condition controls for the low-level features and the light the eyes add.
+  arrangement, plus a mouth below them if *face* (section 2) is *eyes +
+  mouth*.
+* **Scrambled**: the *same face elements* (same size, colour and shading) on
+  the front, but placed so they do not form a face: one eye low on one side,
+  one high on the other, and the mouth (if used) at mid-height on the side,
+  turned sideways. These positions differ randomly between objects. This
+  condition controls for the low-level features and the light the face adds.
 
 Social and Non-social images of the same object are **identical except for the
-eye pixels**. The same is true for Scrambled versus Non-social.
+face pixels** (eyes and mouth). The same is true for Scrambled versus
+Non-social.
 
 | Setting | Meaning | Default |
 |---|---|---|
@@ -336,6 +349,20 @@ eye pixels**. The same is true for Scrambled versus Non-social.
 
 If the requested spot is not on a visible, front-facing part of the body (for
 example on a narrow pyramid tip), the eye moves to the nearest suitable spot.
+
+**Mouth** (only shown when *face* in section 2 is *eyes + mouth*): a dark,
+curved line below the eyes, the same colour as the pupils.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **mouth width** | Width of the mouth, in 3D units. | 0.34 |
+| **mouth distance** | Distance from the eyes down to the middle of the mouth, in 3D units. | 0.30 |
+| **mouth smile** | 1 = smile (corners up), 0 = straight line, −1 = frown. | 0.5 |
+| **mouth thickness** | Thickness of the line, in 3D units. | 0.035 |
+
+On bodies with little front surface below the eyes (for example crescents), the
+mouth is made narrower (down to half), moved a little sideways or closer to the
+eyes, or the whole face moves up or down on the body until it fits.
 
 ### 9 · Views, camera and image
 
@@ -380,6 +407,40 @@ Luminance here is computed from the image values (relative luminance, 0–1).
 The actual light coming from a screen depends on the monitor, so check the
 display with a photometer.
 
+### 11 · Sounds
+
+Only used when *sounds* is ticked in section 2. Every object then gets **its
+own made-up syllable**, such as "wa", "uf", "boing", "dee" or "shaus". All views
+and all versions (Social, Non-social, Scrambled) of one object share its
+sound. Click an object and press **▶ sound** in the preview to listen.
+
+Each sound is built from four parts:
+
+* a **start sound** (b, d, g, p, t, k, m, n, w, y, l, h, f, s, sh, or none)
+* a **vowel** (a, e, ee, o, oo, u, or a glide such as oi, ai, au)
+* an **end sound** (ng, m, f, s, p, k, or none)
+* a **melody**: the pitch goes up (*rising*), down (*falling*), up then down
+  (*rise-fall*), down then up (*fall-rise*), or stays nearly flat (*level*)
+
+No two objects get the same sound. The app also gives every object a
+*different syllable* as long as there are enough. Start sounds, vowels, end
+sounds and melodies are each used about equally often. Syllables that sound
+like rude English words are left out.
+
+The sounds are synthesised by the app itself (a simple synthetic,
+child-like voice), so the same settings and seed always give the same sounds.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **sound duration (s)** | Length of every sound file. All sounds are exactly this long. | 0.6 |
+| **lowest / highest pitch (Hz)** | Each object's starting pitch is drawn from this range. 220–360 Hz is a high, infant-directed voice. | 220–360 |
+| **melody range (semitones)** | How far the pitch moves in the melody. 0 = monotone. | 6 |
+| **loudness (dBFS)** | Loudness of every sound (RMS of the voiced part). All sounds are equally loud. If a value would make a sound clip, the app lowers it for all sounds and says so in `summary.json`. | −23 |
+| **start sounds / vowels / end sounds / melodies** | Untick to leave options out, for example only open syllables (untick all end sounds except "none"). With fewer options there are fewer different sounds; the app warns if there are not enough for all objects. | all on |
+
+Loudness here is digital level; the real loudness depends on the speakers, so
+check it with a sound level meter at the infant's position.
+
 ---
 
 ## Buttons
@@ -400,7 +461,7 @@ display with a photometer.
 | Item | Content |
 |---|---|
 | `Non-social/`, `Social/`, `Scrambled/` | The stimuli: `<object ID>_<view>.png`. Files with the same name in different folders are counterparts. |
-| `Eye masks/` | White = pixels that differ between the Social and Non-social image (the eyes). |
+| `Eye masks/` | White = pixels that differ between the Social and Non-social image (the eyes, and the mouth if used). |
 | `Contact sheets/` | Overview images of all objects in the first view, one sheet per group. |
 | `settings.json` | The exact settings. Load it in the app to reproduce the set. |
 | `spec.json` | All features of every object (machine-readable; also used by the Blender pipeline). |
@@ -409,7 +470,9 @@ display with a photometer.
 | `metrics.csv` | One row per image (columns below). |
 | `summary.json` | Overall checks: luminance range, target, number of images with clipping or touching the border, feature-distance summary and warnings. |
 | `failed.txt` | Only present if some objects could not be built; lists them with the reason. |
-| `Condition sets/assignment.csv` | If section 1 is used: one row per participant, condition, object and view, with columns `participant, condition, type, position, object_id, group, body_shape, body_color, view, file`. `file` is the image name to load from the Non-social, Social or Scrambled folder. |
+| `Condition sets/assignment.csv` | If section 1 is used: one row per participant, condition, object and view, with columns `participant, condition, type, position, object_id, group, body_shape, body_color, view, file` (and `sound_file` with sounds on). `file` is the image name to load from the Non-social, Social or Scrambled folder; `sound_file` is in `Sounds/`. |
+| `Sounds/` | Only with sounds on: `<object ID>.wav`, one per object (44.1 kHz, 16-bit, mono). |
+| `sounds.csv` | Only with sounds on: per sound the syllable, start sound, vowel, end sound, melody, start pitch, duration, loudness (dBFS RMS), peak level and sha256. |
 | `Condition sets/checks.json` | The rules that were used, and the rule and balance checks for every participant. |
 
 **`metrics.csv` columns**

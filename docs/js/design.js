@@ -54,6 +54,8 @@ export function defaultSettings() {
       partTwist: { dist: 'uniform', min: -30, max: 30, mean: 0, sd: 12, value: 0 },
     },
     eyes: { radius: 0.16, spacing: 0.30, height: 0.66 },
+    face: 'eyes',                                   // 'eyes' | 'eyes-mouth'
+    mouth: { width: 0.34, gap: 0.30, smile: 0.5, thickness: 0.035 },
     conditions: { nonsocial: true, social: true, scrambled: true },
     views: [{ name: 'a_original', yaw: 0 }, { name: 'b_left15', yaw: -15 }, { name: 'c_right15', yaw: 15 },
             { name: 'd_left30', yaw: -30 }, { name: 'e_right30', yaw: 30 }],
@@ -205,6 +207,16 @@ function scramblePositions(r) {
     [round(-side * r.uniform(0.05, 0.25)), round(r.uniform(0.70, 0.80))]];
 }
 
+/** Scrambled mouth: mid-height on the side opposite the low scrambled eye, turned sideways so that it
+ *  does not read as a mouth. Uses its own random stream, so switching the mouth on or off leaves
+ *  every other feature of the pool unchanged. */
+function scrambleMouth(seed, id, side) {
+  let h = 2166136261 ^ (seed >>> 0);
+  for (const ch of 'mouth:' + id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const r = makeRng(h >>> 0);
+  return [round(-side * r.uniform(0.18, 0.30)), round(r.uniform(0.38, 0.50)), round(r.choice([-1, 1]) * r.uniform(70, 110))];
+}
+
 function partColor(S, palette, r, counts, bodyColor, singleColor) {
   const w = colorWeights(S, palette);
   if (S.partColorRule === 'same') return bodyColor;
@@ -255,10 +267,15 @@ function newObject(S, palette, id, complexity, nParts, minSlotAngle, r, counts, 
     used.push(t);
     parts.push(newPart(S, r, s, t, partColor(S, palette, r, counts, body.color, single)));
   }
+  const scrambled = scramblePositions(r);
   return {
     id, complexity, body, parts,
     eyes: { height_frac: S.eyes.height, spacing: S.eyes.spacing, radius: S.eyes.radius },
-    scrambled_eyes: scramblePositions(r),
+    scrambled_eyes: scrambled,
+    ...(S.face === 'eyes-mouth' ? {
+      mouth: { width: S.mouth.width, gap: S.mouth.gap, smile: S.mouth.smile, thickness: S.mouth.thickness },
+      scrambled_mouth: scrambleMouth(S.seed, id, scrambled[0][0] < 0 ? -1 : 1),
+    } : {}),
   };
 }
 

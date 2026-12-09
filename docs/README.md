@@ -22,17 +22,20 @@ A full explanation of every setting is in the **[user guide](GUIDE.md)**.
    new draw for each of 20 participants), with switchable rules. Results
    appear at the top of the page.
 2. **Section 2 (How many stimuli):** groups of objects (default: 100 simple
-   with 2 parts + 100 complex with 5 parts) or similarity families.
-3. **Sections 3–10 (Fine-tuning, optional):** body shapes, part types,
+   with 2 parts + 100 complex with 5 parts) or similarity families; switches for
+   the **face** (eyes only, or eyes + mouth) and for **sounds** (one unique
+   made-up syllable per object, off by default).
+3. **Sections 3–11 (Fine-tuning, optional):** body shapes, part types,
    attachment positions, colours, distributions for proportions/bend/taper and
-   part shape, eyes and conditions, views and image size, luminance matching.
+   part shape, face and conditions, views and image size, luminance matching,
+   sounds.
    The defaults are chosen to give very diverse stimuli.
 4. Click a thumbnail to inspect an object in 3D (drag to rotate, switch
    condition and view).
 5. **Generate & download ZIP.** 200 objects × 5 views × 3 versions (3000
    images) take about 3–6 minutes on a recent laptop.
 
-The pool (sections 2–10) and the condition sets (section 1) are separate: the
+The pool (sections 2–11) and the condition sets (section 1) are separate: the
 condition sets only *sample* from the fixed pool, so new assignments can be
 drawn later without re-rendering any images.
 
@@ -45,7 +48,8 @@ exactly the same stimulus set.
 | Item | Content |
 |---|---|
 | `Non-social/`, `Social/`, `Scrambled/` | `<id>_<view>.png` |
-| `Eye masks/` | pixels that differ between Social and Non-social. They are identical everywhere else. |
+| `Eye masks/` | pixels that differ between Social and Non-social (eyes, and mouth if used). They are identical everywhere else. |
+| `Sounds/`, `sounds.csv` | with sounds on: `<id>.wav` per object (equal duration and loudness) and a table describing each sound |
 | `Contact sheets/` | overview images |
 | `settings.json` | the exact settings (load to reproduce) |
 | `spec.json` | every object's features. The Blender pipeline in the repository root can render this file too. |

@@ -133,14 +133,24 @@ Default: uniform −0.5 to 0.5.`,
   'Part bend': 'How strongly horns curve, hooks and zigzags turn, and fins lean. The direction (left or right) is random. Default: uniform 0.2–1.0.',
   'Part twist': 'Rotation of a part around its own axis, in degrees. At 0 the parts bend within the picture plane, where the bend is most visible. Default: uniform −30 to 30.',
 
-  // ---- 8 · Eyes and conditions
+  // ---- 8 · Face and conditions
   'Non-social': 'Export the object without eyes.',
-  'Social (eyes)': 'Export the object with two eyes side by side on the front (face-like arrangement). Apart from the eyes, the image is identical to the Non-social image.',
-  'Scrambled (same eyes, non-face placement)': `Export the object with the same two eye elements (same size, colour and shading), placed so they do not form a face: one low on one side, one high on the other. The positions differ randomly between objects.
+  'Social (eyes)': 'Export the object with two eyes side by side on the front (face-like arrangement), plus a mouth below them if "face" is set to eyes + mouth. Apart from the face, the image is identical to the Non-social image.',
+  'Scrambled (same eyes, non-face placement)': `Export the object with the same two eye elements (same size, colour and shading), placed so they do not form a face: one low on one side, one high on the other. With eyes + mouth, the mouth is also there, at mid-height on the side and turned sideways. The positions differ randomly between objects.
 
 This controls for the low-level features and the light the eyes add.`,
   'eye radius': 'Size of each eye, in 3D units (the body is about 2 units tall). Eyes have the same pixel size in every image. Default: 0.16.',
   'eye spacing': 'Distance from the middle of the body to each eye, in 3D units. Larger values set the eyes wider apart. Default: 0.30.',
+  'face': `Which face elements the Social and Scrambled versions get:
+
+• eyes only (default): two eyes.
+• eyes + mouth: two eyes and a mouth line below them. In the Scrambled version, the mouth is moved to the side of the body and turned sideways, so the elements no longer form a face.
+
+The eyes and mouth are added to the same objects: switching the mouth on or off does not change the objects themselves. Apart from the face, Social and Non-social images stay identical.`,
+  'mouth width': 'Width of the mouth, in 3D units (the body is about 2 units tall). If the mouth does not fit on the front of a narrow body, it is made up to half as wide for that object, moved a little sideways, or the whole face (eyes and mouth) moves up or down on the body. Default: 0.34.',
+  'mouth distance': 'Distance from the eyes down to the middle of the mouth, in 3D units. If the body is too short there, the mouth moves a little closer to the eyes. Default: 0.30.',
+  'mouth smile': 'Curvature of the mouth: 1 = smile (corners up), 0 = straight line, −1 = frown (corners down). Values in between give a weaker curve. Default: 0.5.',
+  'mouth thickness': 'Thickness of the mouth line, in 3D units. Default: 0.035.',
   'eye height': `Height of the eyes on the body: 0 = bottom, 1 = top. Default: 0.66.
 
 If the spot is not on a visible, front-facing part of the body, the eye moves to the nearest suitable spot.`,
@@ -211,7 +221,22 @@ This prevents, for example, the Uncertainty box getting mostly complex objects b
   'nov:dist': 'Two novelty stimuli in a row differ in at least this many features.',
   'familiar': 'Settings for the familiar object(s). Their views are chosen in the "views" column of the table above (default: all views).',
   'fam:dist': 'The familiar object differs from every box object in at least this many features. If no object qualifies, the most different one is used and a warning appears.',
-  'zip': 'Adds a "Condition sets" folder to the ZIP with assignment.csv (one row per participant, condition, object and view, with the image file name) and checks.json (rules used and rule checks).',
+  // ---- 2 · sounds switch and 11 · Sounds
+  'sounds': `Tick to create one sound per object: a made-up syllable such as "wa", "uf", "boing" or "dee", with its own melody. No two objects get the same sound. All views and versions (Social, Non-social, Scrambled) of an object share its sound.
+
+The sounds are saved as Sounds/<id>.wav in the ZIP, all equally long and equally loud. Click an object and press ▶ sound to listen. Details in section 11. Switching sounds on or off does not change the objects.`,
+  'sound duration (s)': 'Length of every sound file, in seconds. All sounds are exactly this long; short syllables end with a little silence. Default: 0.6.',
+  'lowest pitch (Hz)': 'Each object gets its own starting pitch, drawn between the lowest and the highest pitch. 220–360 Hz is a high, infant-directed voice. Default: 220.',
+  'highest pitch (Hz)': 'Each object gets its own starting pitch, drawn between the lowest and the highest pitch. Default: 360.',
+  'melody range (semitones)': 'How far the pitch moves up or down within a sound (12 semitones = one octave). 0 = monotone. Default: 6.',
+  'loudness (dBFS)': `Loudness of every sound: the RMS level of the voiced part, in dB relative to the digital maximum. All sounds get exactly this level.
+
+If a sound would clip at this level, the app lowers the level for all sounds and says so in summary.json. Real loudness depends on the speakers: check it with a sound level meter at the infant's position. Default: −23.`,
+  'snd:onsets': 'How a syllable starts: with a consonant (b, d, g, p, t, k, m, n, w, y, l, h, f, s, sh) or directly with the vowel. Untick options you do not want. With fewer options there are fewer different sounds.',
+  'snd:vowels': 'The vowel in the middle of the syllable. oi, ai and au glide from one vowel to another (as in "boing", "hi", "wow").',
+  'snd:codas': 'How a syllable ends: with ng, m, f, s, p, k, or with the vowel. To get only open syllables such as "wa" or "dee", untick everything except "none".',
+  'snd:melodies': 'The pitch pattern: rising (up, like a question), falling (down), rise-fall (up then down), fall-rise (down then up), or level (nearly flat). Each melody is used about equally often.',
+  'zip': 'Adds a "Condition sets" folder to the ZIP with assignment.csv (one row per participant, condition, object and view, with the image file name, and the sound file name if sounds are on) and checks.json (rules used and rule checks).',
   'condsets': `The conditions drawn with the rules from section 1, one row per condition. Green = all rules met; red = rule violations or order breaks.
 
 "Mean distance" is the average feature distance between the objects of that condition (higher = more different). Click a thumbnail to inspect the object. "Draw again" makes a new draw; "Download assignment" saves it as a CSV.`,

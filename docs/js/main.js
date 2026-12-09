@@ -4,6 +4,7 @@ import {
 } from './design.js';
 import { FribbleRenderer } from './render.js';
 import { INFO } from './info.js';
+import { defaultSound, assignSounds, renderSounds, synth, activeRMS, toWAV, play, dB, syllable, ONSETS, VOWELS, CODAS, MELODIES, VOWEL_LABEL, ONSET_LABEL, CODA_LABEL } from './sound.js';
 import { defaultAssign, sampleAssignment, assignmentCSV, assignmentSummary, viewsFor } from './assign.js';
 import { over, lumParts, finalize, diffMask, toPNG, toThumb, contactSheet, toCSV, sha256, hexToLinear } from './post.js';
 
@@ -46,7 +47,7 @@ document.addEventListener('click', closeInfo);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
 document.addEventListener('scroll', closeInfo, true);
 
-const defaults = () => ({ ...defaultSettings(), assign: defaultAssign() });
+const defaults = () => ({ ...defaultSettings(), assign: defaultAssign(), sound: defaultSound() });
 let S = loadStored() || defaults();
 let assignRes = null, assignPart = 0;
 let design = null;
@@ -143,6 +144,13 @@ function distRow(key) {
 }
 
 // ---------------------------------------------------------------- settings UI
+function soundChecks(title, key, keys, label) {
+  return el('div', { class: 'rulebox' },
+    el('div', { class: 'rulehead' }, el('b', {}, title), infoBtn('snd:' + key, title)),
+    el('div', { class: 'row' }, keys.map(k => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!S.sound[key][k],
+      onchange: e => { S.sound[key][k] = e.target.checked; changed(); } }), label(k)))));
+}
+
 function section(title, open, ...content) {
   return el('details', { open }, el('summary', {}, title), el('div', { class: 'sec' }, ...content));
 }
@@ -188,6 +196,10 @@ function renderSettings() {
         field('random seed', el('span', { class: 'seed' }, numInput('seed', { int: true, min: 1 }),
           el('button', { title: 'new random seed', onclick: () => { S.seed = 1 + Math.floor(Math.random() * 99999); changed(); renderSettings(); } }, '🎲')))),
       pool, fam,
+      el('div', { class: 'row' },
+        field('face', select('face', [['eyes', 'eyes only'], ['eyes-mouth', 'eyes + mouth']], renderSettings), 'details in section 8'),
+        field('sounds', el('span', { class: 'checkwrap' }, el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!S.sound.on,
+          onchange: e => { S.sound.on = e.target.checked; changed(); renderSettings(); } }), 'one unique sound per object')), 'details in section 11')),
       field('how feature values are drawn', select('sampling', [['balanced', 'balanced — each value used about equally often (respecting weights)'], ['weighted', 'random — independent draws with probability ∝ weight']]))),
 
     el('div', { class: 'divider' }, el('b', {}, 'Fine-tuning (optional)'), el('span', { class: 'hint' }, 'The defaults give very diverse stimuli. Open a section only to change details.')),
@@ -197,7 +209,7 @@ function renderSettings() {
 
     section('4 · Part types', false, el('p', { class: 'hint' }, 'Parts on one object are always of different types.'), weightTable('parts', PARTS, null, 'part:')),
 
-    section('5 · Attachment positions', false, el('p', { class: 'hint' }, 'Positions on the body where parts can sit (the front is kept free for the eyes).'),
+    section('5 · Attachment positions', false, el('p', { class: 'hint' }, 'Positions on the body where parts can sit (the front is kept free for the face).'),
       weightTable('slots', Object.keys(SLOTS), null, 'slot:')),
 
     section('6 · Colours', false,
@@ -214,12 +226,17 @@ function renderSettings() {
       el('p', { class: 'hint' }, 'Distributions for the continuous features. Use “fixed value” to hold a feature constant.'),
       Object.keys(S.continuous).map(distRow)),
 
-    section('8 · Eyes and conditions', false,
-      el('div', { class: 'row' }, check('conditions.nonsocial', 'Non-social'), check('conditions.social', 'Social (eyes)'), check('conditions.scrambled', 'Scrambled (same eyes, non-face placement)')),
+    section('8 · Face and conditions', false,
+      el('div', { class: 'row' }, check('conditions.nonsocial', 'Non-social'), check('conditions.social', 'Social (eyes)', null, 'Social (eyes)', 'Social'), check('conditions.scrambled', 'Scrambled (same eyes, non-face placement)', null, 'Scrambled (same eyes, non-face placement)', 'Scrambled')),
       el('div', { class: 'row' },
         field('eye radius', numInput('eyes.radius', { min: 0.02, max: 0.6, step: 0.01 }), 'world units (body ≈ 2)'),
         field('eye spacing', numInput('eyes.spacing', { min: 0, max: 1, step: 0.01 }), 'centre to eye'),
-        field('eye height', numInput('eyes.height', { min: 0, max: 1, step: 0.01 }), 'fraction of body height'))),
+        field('eye height', numInput('eyes.height', { min: 0, max: 1, step: 0.01 }), 'fraction of body height')),
+      S.face === 'eyes-mouth' ? el('div', { class: 'row' },
+        field('mouth width', numInput('mouth.width', { min: 0.05, max: 1, step: 0.01 }), 'world units'),
+        field('mouth distance', numInput('mouth.gap', { min: 0.05, max: 1, step: 0.01 }), 'below the eyes'),
+        field('mouth smile', numInput('mouth.smile', { min: -1, max: 1, step: 0.1 }), '1 smile · 0 straight · −1 frown'),
+        field('mouth thickness', numInput('mouth.thickness', { min: 0.01, max: 0.1, step: 0.005 }))) : el('p', { class: 'hint' }, 'To add a mouth, set “face” to eyes + mouth in section 2.')),
 
     section('9 · Views, camera and image', false,
       field('views (name: degrees)', el('input', { class: 'txt wide', value: S.views.map(v => `${v.name}: ${v.yaw}`).join(', '),
@@ -244,6 +261,20 @@ function renderSettings() {
       field('target mean relative luminance', el('input', { class: 'txt', value: S.luminance.target,
         onchange: e => { const t = e.target.value.trim(); S.luminance.target = t === 'auto' || t === '' ? 'auto' : parseFloat(t); changed(); } }),
         '“auto” = the dimmest image in the set (nothing is brightened, no clipping). Use one fixed number for all batches of one study.')),
+
+    section('11 · Sounds', false,
+      el('p', { class: 'hint' }, S.sound.on ? 'Every object gets its own made-up syllable (like “wa”, “uf”, “boing”); all views and versions of an object share it. Click an object and press ▶ to listen.'
+        : 'Sounds are off. Switch them on in section 2 (“one unique sound per object”).'),
+      el('div', { class: 'row' },
+        field('sound duration (s)', numInput('sound.duration', { min: 0.3, max: 2, step: 0.05 }), 'all sounds equally long'),
+        field('lowest pitch (Hz)', numInput('sound.f0min', { min: 80, max: 600, step: 10 })),
+        field('highest pitch (Hz)', numInput('sound.f0max', { min: 80, max: 600, step: 10 })),
+        field('melody range (semitones)', numInput('sound.range', { min: 0, max: 12, step: 1 })),
+        field('loudness (dBFS)', numInput('sound.loudness', { min: -40, max: -10, step: 1 }), 'RMS, equal for all sounds')),
+      soundChecks('start sounds', 'onsets', ONSETS, k => ONSET_LABEL[k] ?? k),
+      soundChecks('vowels', 'vowels', VOWELS, k => VOWEL_LABEL[k] ?? k),
+      soundChecks('end sounds', 'codas', CODAS, k => CODA_LABEL[k] ?? k),
+      soundChecks('melodies', 'melodies', MELODIES, k => k)),
   );
   // the image.supersample select stores strings; normalise
   if (typeof S.image.supersample === 'string') S.image.supersample = +S.image.supersample;
@@ -345,7 +376,7 @@ function renderAssign() {
 
 function downloadAssignment() {
   if (!assignRes || assignRes.errors) return;
-  const blob = new Blob([assignmentCSV(assignRes, S.assign, S.views)], { type: 'text/csv' });
+  const blob = new Blob([assignmentCSV(assignRes, S.assign, S.views, !!design?.sounds)], { type: 'text/csv' });
   el('a', { href: URL.createObjectURL(blob), download: `assignment_seed${S.seed}_aseed${S.assign.seed}.csv` }).click();
 }
 
@@ -371,6 +402,13 @@ function updateDesign() {
     $('#stats').textContent = '';
     return;
   }
+  design.sounds = null;
+  if (S.sound.on) {
+    const sa = assignSounds(design.objects, S.sound, S.seed);
+    (sa.errors || []).forEach(w => msg.append(el('div', { class: 'err' }, w)));
+    sa.warnings.forEach(w => msg.append(el('div', { class: 'warn' }, w)));
+    if (!sa.errors) design.sounds = sa.sounds;
+  }
   design.warnings.forEach(w => msg.append(el('div', { class: 'warn' }, w)));
   runAssignment();
   const ds = distanceSummary(design.objects);
@@ -379,7 +417,7 @@ function updateDesign() {
   $('#stats').replaceChildren(
     infoBtn('stats', 'Status line'),
     el('b', {}, `${design.objects.length} objects → ${nImgs} images`),
-    ` (${S.views.length} views × ${nConds} conditions)`,
+    ` (${S.views.length} views × ${nConds} conditions)`, design.sounds ? el('b', {}, ` + ${design.objects.length} sounds`) : '',
     ...Object.entries(ds).map(([g, d]) => el('span', { class: 'pill' }, d.min !== undefined
       ? `${g}: n=${d.n}, feature distance ${d.min}–${d.max} (mean ${d.mean.toFixed(2)})` : `${g}: n=${d.n}`)));
   renderThumbs();
@@ -389,7 +427,7 @@ function updateDesign() {
 const thumbCache = new Map();
 function hashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 function thumbKey(o) {
-  return hashStr(JSON.stringify([o.body, o.parts, o.eyes, design.palette, S.eyes, S.camera, S.image.background, S.image.targetArea,
+  return hashStr(JSON.stringify([o.body, o.parts, o.eyes, o.mouth, design.palette, S.eyes, S.camera, S.image.background, S.image.targetArea,
     S.image.width, S.image.height, S.views[0], S.conditions.social]));
 }
 function thumbImg(o) {
@@ -444,7 +482,15 @@ async function renderThumbs() {
 }
 
 function describe(o) {
-  return `${o.id}: ${pretty(o.body.shape)} (${o.body.color})\n` + o.parts.map(p => `• ${p.type} at ${pretty(p.slot)} (${p.color})`).join('\n');
+  const snd = design?.sounds?.get(o.id);
+  return `${o.id}: ${pretty(o.body.shape)} (${o.body.color})\n` + o.parts.map(p => `• ${p.type} at ${pretty(p.slot)} (${p.color})`).join('\n')
+    + (snd ? `\nsound: “${snd.text}”, ${snd.melody} melody, ${snd.f0} Hz` : '');
+}
+function playSound(o) {
+  const snd = design?.sounds?.get(o?.id);
+  if (!snd) return;
+  const x = synth(snd, S.sound), g = 10 ** (S.sound.loudness / 20) / activeRMS(x);
+  play(x.map(v => Math.max(-1, Math.min(1, v * g))));
 }
 
 let previewObj = null;
@@ -466,6 +512,7 @@ function showObject(o, cell) {
     R.current.preview = true;
     R.resetPreviewCamera();
     $('#objinfo').textContent = describe(o);
+    $('#playsound').classList.toggle('hidden', !design.sounds);
     drawPreview();
   } catch (e) { $('#objinfo').textContent = e.message; }
 }
@@ -592,6 +639,27 @@ async function generateAll() {
       }
     }
 
+    // sounds: one per object, equal duration and loudness
+    let soundInfo = null, soundWarnings = [];
+    if (S0.sound.on) {
+      progress(1, 'Sounds…'); await tick();
+      const sa = assignSounds(d.objects, S0.sound, S0.seed);
+      if (sa.errors) throw new Error(sa.errors.join(' '));
+      const rs = renderSounds(d.objects, sa.sounds, S0.sound);
+      const srows = [];
+      for (const it of rs.items) {
+        const blob = toWAV(it.x);
+        zip.file(`Sounds/${it.id}.wav`, blob);
+        srows.push({ object_id: it.id, syllable: it.s.text, onset: it.s.onset, vowel: it.s.vowel, ending: it.s.coda, melody: it.s.melody,
+          start_pitch_hz: it.s.f0, duration_s: S0.sound.duration, rms_dbfs: +dB(it.rms).toFixed(2), peak_dbfs: +dB(it.pk).toFixed(2),
+          file: `${it.id}.wav`, sha256: await sha256(blob) });
+      }
+      zip.file('sounds.csv', toCSV(srows));
+      soundInfo = { sounds: srows.length, unique_syllables: new Set(srows.map(r => r.syllable)).size, duration_s: S0.sound.duration,
+        loudness_dbfs_rms: +rs.targetDb.toFixed(2), loudness_lowered_to_avoid_clipping: rs.lowered, max_peak_dbfs: Math.max(...srows.map(r => r.peak_dbfs)) };
+      soundWarnings = sa.warnings;
+    }
+
     // tables + documentation
     const lums = rows.map(r => r.mean_rel_luminance);
     const summary = {
@@ -600,7 +668,7 @@ async function generateAll() {
       mean_rel_luminance_min: Math.min(...lums), mean_rel_luminance_max: Math.max(...lums),
       images_with_clipping: rows.filter(r => r.clipped_pixel_fraction > 0).length,
       images_touching_border: rows.filter(r => r.touches_border).length,
-      feature_distances: distanceSummary(d.objects), warnings: d.warnings,
+      feature_distances: distanceSummary(d.objects), ...(soundInfo ? { sounds: soundInfo } : {}), warnings: [...d.warnings, ...soundWarnings],
     };
     zip.file('settings.json', JSON.stringify(S0, null, 2));
     zip.file('spec.json', specJSON(S0, d));
@@ -612,7 +680,7 @@ async function generateAll() {
     if (S0.assign.includeInZip) {
       const ar = sampleAssignment(d.objects, S0.assign);
       if (!ar.errors) {
-        zip.file('Condition sets/assignment.csv', assignmentCSV(ar, S0.assign, S0.views));
+        zip.file('Condition sets/assignment.csv', assignmentCSV(ar, S0.assign, S0.views, !!S0.sound.on));
         zip.file('Condition sets/checks.json', assignmentSummary(ar, S0.assign));
       } else zip.file('Condition sets/ERROR.txt', ar.errors.join('\n') + '\n');
     }
@@ -642,7 +710,7 @@ Seed: ${S0.seed}   Objects: ${sm.objects}   Images: ${sm.images}   Failed object
 
 Folders
   ${sm.conditions.join('/, ')}/   <id>_<view>.png  (${S0.image.width}x${S0.image.height}, background ${S0.image.background})
-  Eye masks/        pixels that differ between Social and Non-social
+  Eye masks/        pixels that differ between Social and Non-social (eyes, and mouth if used)
   Contact sheets/   overviews (first view)
 
 Files
@@ -654,7 +722,10 @@ Files
   summary.json    overall checks
   Condition sets/ assignment.csv (participant, condition, type, position, object, view, file)
                   and checks.json (rules used, rule checks, balance) — if section 1 was used
-
+${sm.sounds ? `  Sounds/         <id>.wav — one unique sound per object (all its views and versions share it);
+                  ${sm.sounds.duration_s} s, 44.1 kHz, 16-bit mono, all at ${sm.sounds.loudness_dbfs_rms} dBFS RMS
+  sounds.csv      per sound: syllable, onset, vowel, ending, melody, start pitch, loudness, peak, sha256
+` : ''}
 Luminance: mode "${sm.lum_match}", target mean relative luminance ${sm.target_rel_luminance.toFixed(5)}
   (range in this set ${sm.mean_rel_luminance_min.toFixed(5)}–${sm.mean_rel_luminance_max.toFixed(5)};
   images with clipping: ${sm.images_with_clipping}; touching the border: ${sm.images_touching_border}).
@@ -669,6 +740,7 @@ function exportSpec() {
   zip.file('spec.json', specJSON(S, design));
   zip.file('features.csv', featuresCSV(design.objects));
   zip.file('distances.csv', distancesCSV(design.objects));
+  if (design.sounds) zip.file('sounds.csv', toCSV([...design.sounds].map(([id, x]) => ({ object_id: id, syllable: x.text, onset: x.onset, vowel: x.vowel, ending: x.coda, melody: x.melody, start_pitch_hz: x.f0 }))));
   zip.generateAsync({ type: 'blob' }).then(b => el('a', { href: URL.createObjectURL(b), download: `fribble_spec_seed${S.seed}.zip` }).click());
 }
 
@@ -690,6 +762,7 @@ function init() {
   document.querySelectorAll('input[name=pcond]').forEach(r => r.addEventListener('change', drawPreview));
   $('#pview').addEventListener('change', drawPreview);
   $('#resetcam').addEventListener('click', () => { R.resetPreviewCamera(); drawPreview(); });
+  $('#playsound').addEventListener('click', () => playSound(previewObj));
   $('#generate').addEventListener('click', generateAll);
   $('#cancel').addEventListener('click', () => { cancelled = true; });
   $('#exportspec').addEventListener('click', exportSpec);
@@ -706,5 +779,5 @@ function init() {
 let fvTimer;
 function fillViewSelectSoon() { clearTimeout(fvTimer); fvTimer = setTimeout(fillViewSelect, 400); }
 
-window.fribble = { get settings() { return S; }, set settings(v) { S = merge(defaults(), upgrade(v)); renderSettings(); changed(); }, get design() { return design; }, generateAll, updateDesign };
+window.fribble = { get renderer() { return R; }, get settings() { return S; }, set settings(v) { S = merge(defaults(), upgrade(v)); renderSettings(); changed(); }, get design() { return design; }, generateAll, updateDesign };
 init();

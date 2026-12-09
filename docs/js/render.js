@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { bodyGeometry, partGeometry, oriented, ellipsoid, refine, deformBody, V } from './geometry.js';
+import { bodyGeometry, partGeometry, oriented, ellipsoid, tube, refine, deformBody, V } from './geometry.js';
 import { SLOTS } from './design.js';
 
 const BODY_SIZE = 2.0;
@@ -163,7 +163,14 @@ export class FribbleRenderer {
     solid.position.copy(centre).multiplyScalar(-1);
     let scale = 1;
     if (S.image.targetArea > 0) {
-      const area = this.silhouetteArea(S);
+      let area = this.silhouetteArea(S);
+      if (this.lastExtent > 0.97) {
+        // the object is cut off by the frame at its provisional size: measure it again at 40%
+        solid.scale.setScalar(0.4);
+        solid.position.copy(centre).multiplyScalar(-0.4);
+        area = this.silhouetteArea(S) / 0.16;
+        this.lastExtent /= 0.4;
+      }
       scale = Math.sqrt(S.image.targetArea / Math.max(area, 1e-4));
       // very long objects: shrink so that they stay inside 92% of the frame
       if (this.lastExtent > 0) scale = Math.min(scale, 0.92 / this.lastExtent);
@@ -188,16 +195,54 @@ export class FribbleRenderer {
       }
       return null;
     };
-    let face = [-1, 1].map(sx => front(sx * e.spacing / w, e.height_frac));
-    if (face[0] && face[1] && Math.abs(face[0].p[2] - face[1].p[2]) > 0.02) {
-      const fz = (Math.min(face[0].p[2], face[1].p[2]) - bmin[2]) / h;
-      face = [-1, 1].map(sx => front(sx * e.spacing / w, fz));
-    }
+    const eyesAt = fz0 => {
+      let f = [-1, 1].map(sx => front(sx * e.spacing / w, fz0));
+      if (f[0] && f[1] && Math.abs(f[0].p[2] - f[1].p[2]) > 0.02) {
+        const fz = (Math.min(f[0].p[2], f[1].p[2]) - bmin[2]) / h;
+        f = [-1, 1].map(sx => front(sx * e.spacing / w, fz));
+      }
+      return f;
+    };
+    let face = eyesAt(e.height_frac);
     const scr = obj.scrambled_eyes.map(([fx, fz]) => front(fx * 0.9, fz));
     if (face.some(x => !x)) throw new Error(`${obj.id}: no visible front surface for the eyes`);
     if (scr.some(x => !x)) throw new Error(`${obj.id}: no visible front surface for the scrambled eyes`);
+
+    // optional mouth below the eyes. If it does not fit, it may shift sideways, get a little narrower or
+    // closer to the eyes; as a last resort the whole face (eyes + mouth) moves up or down on the body.
+    let mouthPts = null, scrMouthPts = null;
+    if (obj.mouth) {
+      const m = obj.mouth;
+      const tryMouth = f => {
+        if (f.some(x => !x)) return null;
+        const cx = (f[0].p[0] + f[1].p[0]) / 2, ez = Math.min(f[0].p[2], f[1].p[2]);
+        for (const ws of [1, 0.8, 0.65, 0.5]) for (const g of [1, 0.85, 0.7, 1.2]) for (const dx of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18]) {
+          const p = this.mouthPoints(body, meshes, cx + dx, ez - m.gap * g, m, ws, 0, f.map(x => x.p), e.radius);
+          if (p) return p;
+        }
+        return null;
+      };
+      mouthPts = tryMouth(face);
+      for (const d of [0.06, 0.12, 0.18, 0.24, 0.3, -0.06, -0.12, -0.18, -0.24, -0.3]) {
+        if (mouthPts) break;
+        const f = eyesAt(Math.min(0.95, Math.max(0.2, e.height_frac + d)));
+        if ((mouthPts = tryMouth(f))) face = f;
+      }
+      if (!mouthPts) throw new Error(`${obj.id}: no visible front surface for the mouth`);
+      const [fx, fz, ang] = obj.scrambled_mouth;
+      const x0 = (bmin[0] + bmax[0]) / 2 + fx * w, z0 = bmin[2] + fz * h;
+      const grid = [];
+      for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) grid.push([i * 0.04, j * 0.04]);
+      grid.sort((a, b) => (a[0] ** 2 + a[1] ** 2) - (b[0] ** 2 + b[1] ** 2));
+      for (const ws of [1, 0.8, 0.65]) {
+        for (const [dx, dz] of grid) if ((scrMouthPts = this.mouthPoints(body, meshes, x0 + dx * w, z0 + dz * h, m, ws, ang, scr.map(x => x.p), e.radius))) break;
+        if (scrMouthPts) break;
+      }
+      if (!scrMouthPts) throw new Error(`${obj.id}: no visible front surface for the scrambled mouth`);
+    }
     const eyesFace = face.map(hh => this.eye(hh, e.radius));
     const eyesScr = scr.map(hh => this.eye(hh, e.radius));
+    if (mouthPts) { eyesFace.push(this.mouth(mouthPts, obj.mouth.thickness)); eyesScr.push(this.mouth(scrMouthPts, obj.mouth.thickness)); }
     this.current = { obj, solid, meshes, eyesFace, eyesScr, scale };
     return scale;
   }
@@ -214,6 +259,34 @@ export class FribbleRenderer {
       mesh.castShadow = false; mesh.receiveShadow = true;
       g.add(mesh);
     }
+    this.bl.add(g);
+    return g;
+  }
+
+  /** Points of the mouth line projected onto the front of the body, or null if it does not fit there
+   *  (off the body, on a surface turned away from the camera, or too close to an eye). */
+  mouthPoints(body, meshes, cx, cz, m, widthScale, angleDeg, eyes, eyeR) {
+    const N = 15, half = m.width * widthScale / 2, sag = m.smile * 0.6 * half;
+    const a = angleDeg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const clear = eyeR * 1.2 + m.thickness + 0.02, pts = [];
+    for (let i = 0; i < N; i++) {
+      const t = -1 + 2 * i / (N - 1), lx = t * half, lz = sag * t * t;
+      const x = cx + lx * ca - lz * sa, z = cz + lx * sa + lz * ca;
+      const hit = this.ray([x, -20, z], [0, 1, 0], meshes);
+      if (!hit || hit.object !== body || hit.n[1] > -0.3) return null;
+      if (eyes.some(c => Math.hypot(hit.p[0] - c[0], hit.p[2] - c[2]) < clear)) return null;
+      pts.push(V.add(hit.p, V.mul(V.norm(hit.n), m.thickness * 0.25)));
+    }
+    return pts;
+  }
+
+  mouth(pts, th) {
+    const geo = [tube(pts, th, 12, false), ellipsoid(pts[0], [th, th, th], 12, 8), ellipsoid(pts[pts.length - 1], [th, th, th], 12, 8)];
+    const pm = this.material('eyePupil', () => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.01, 0.01, 0.012, THREE.LinearSRGBColorSpace), roughness: 0.3, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(toGeometry(geo, 80), pm);
+    mesh.castShadow = false; mesh.receiveShadow = true;
+    const g = new THREE.Group();
+    g.add(mesh);
     this.bl.add(g);
     return g;
   }
