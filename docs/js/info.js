@@ -148,7 +148,7 @@ If the spot is not on a visible, front-facing part of the body, the eye moves to
   // ---- 9 · Views, camera and image
   'views (name: degrees)': `The viewpoints to export, written "name: degrees" and separated by commas. Degrees are the rotation relative to the original view (negative = turned left). The name is used in the file names.
 
-Default: a_original: 0, b_left30: -30, c_right30: 30.`,
+Default: a_original: 0, b_left15: -15, c_right15: 15, d_left30: -30, e_right30: 30 (the original view and 15° and 30° to each side). Every object is rendered in every view.`,
   'base turn °': 'How far the original view is turned away from straight-on, so the object is seen in a three-quarter view. Default: 22.',
   'camera elevation °': 'How far the camera looks down on the object. Default: 12.',
   'frame width': 'How much of the 3D scene the camera sees. Because object size is set separately, this mainly changes perspective and the size of the eyes relative to the object (wider = relatively smaller eyes). Usually leave as is. Default: 6.',

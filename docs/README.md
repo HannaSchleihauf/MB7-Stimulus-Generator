@@ -29,8 +29,12 @@ A full explanation of every setting is in the **[user guide](GUIDE.md)**.
    The defaults are chosen to give very diverse stimuli.
 4. Click a thumbnail to inspect an object in 3D (drag to rotate, switch
    condition and view).
-5. **Generate & download ZIP.** 200 objects × 3 views × 3 conditions take about
-   2–4 minutes on a recent laptop.
+5. **Generate & download ZIP.** 200 objects × 5 views × 3 versions (3000
+   images) take about 3–6 minutes on a recent laptop.
+
+The pool (sections 2–10) and the condition sets (section 1) are separate: the
+condition sets only *sample* from the fixed pool, so new assignments can be
+drawn later without re-rendering any images.
 
 The settings are kept in the browser between visits. **Save settings** writes
 them to a JSON file; anyone who loads that file (with the same seed) gets

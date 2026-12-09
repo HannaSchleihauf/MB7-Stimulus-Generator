@@ -33,9 +33,26 @@ The settings decide which feature values are allowed and how they are drawn.
 The app draws the features for every object, builds the 3D object from them,
 and renders it from the chosen viewpoints.
 
+**Pool first, conditions second.** The app works in two separate steps:
+
+1. **The pool.** Sections 2–10 define a fixed pool of stimuli (by default 200
+   objects). Every object is rendered in every view (by default 5: the
+   original view and 15° and 30° to each side) and in every version (Social,
+   Non-social, Scrambled).
+2. **The condition sets.** Section 1 then *samples* from this pool: which
+   objects go into the Familiar, Uncertainty, Ambiguity and Novelty conditions,
+   and in which views they are shown. The rules (different colours in a box,
+   balance between boxes, …) only affect this sampling. Changing section 1
+   never changes the stimuli themselves.
+
+This way, one archived stimulus set can serve all participants and later
+studies. A new assignment (for example for more participants) is just a new
+`assignment.csv` that refers to the same image files.
+
 **Reproducibility:** the same settings with the same **random seed** always give
-exactly the same stimulus set, on any computer. Save the settings file
-together with your stimuli.
+exactly the same stimulus pool, on any computer, and the same assignment
+seed always gives the same condition sets. Save the settings file together with
+your stimuli.
 
 **Feature distance** is how similarity between two objects is measured. It
 counts the features in which they differ:
@@ -84,9 +101,12 @@ under **Fine-tuning (optional)**; open them only to change details.
 
 ### 1 · Condition sets
 
-This section splits the stimulus pool into the conditions of the experiment,
+This section samples the conditions of the experiment from the stimulus pool,
 for example 1 Familiar object, 10 objects in the Uncertainty box, 10 in the
-Ambiguity box, and the rest for Novelty. **Within one participant, every
+Ambiguity box, and the rest for Novelty. The pool itself (sections 2–10) is not
+changed by anything in this section, so you can draw new condition sets as
+often as you like without re-rendering: *Download assignment (CSV)* in the results panel
+gives a new `assignment.csv` that refers to the image files you already have. **Within one participant, every
 object is used in only one condition.** The result appears in the main area
 (at the top of the page), with one row of thumbnails per condition and green or
 red checks.
@@ -321,7 +341,7 @@ example on a narrow pyramid tip), the eye moves to the nearest suitable spot.
 
 | Setting | Meaning | Default |
 |---|---|---|
-| **views** | The viewpoints to export, written `name: degrees`, separated by commas. Degrees are the rotation relative to the original view (negative = turned left). The name is used in the file names. | `a_original: 0, b_left30: -30, c_right30: 30` |
+| **views** | The viewpoints to export, written `name: degrees`, separated by commas. Degrees are the rotation relative to the original view (negative = turned left). The name is used in the file names. | `a_original: 0, b_left15: -15, c_right15: 15, d_left30: -30, e_right30: 30` (original, and 15° and 30° to each side) |
 | **base turn °** | How far the original view is turned away from straight-on, so that the object is seen in a 3/4 view. | 22 |
 | **camera elevation °** | How far the camera looks down on the object. | 12 |
 | **frame width** | How much of the 3D scene the camera sees. Because object size is set separately, this mainly changes perspective and the size of the eyes relative to the object (wider = relatively smaller eyes). Usually leave as is. | 6 |
@@ -366,7 +386,7 @@ display with a photometer.
 
 | Button | What it does |
 |---|---|
-| **Generate & download ZIP** | Renders every object, view and condition at full quality and downloads a ZIP. With target *auto*, the app renders everything twice: once to measure luminance, once to save. 200 objects take about 1–3 minutes. Keep the tab open and visible while it runs. |
+| **Generate & download ZIP** | Renders every object, view and condition at full quality and downloads a ZIP. With target *auto*, the app renders everything twice: once to measure luminance, once to save. 200 objects in 5 views take about 3–6 minutes. Keep the tab open and visible while it runs. |
 | **Cancel** | Stops a running generation. |
 | **Export spec only** | Downloads only the settings and the feature tables, without images. Useful for planning, or for rendering with the Blender pipeline in this repository. |
 | **Save settings** | Downloads the current settings as a `.json` file. |

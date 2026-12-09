@@ -55,7 +55,8 @@ export function defaultSettings() {
     },
     eyes: { radius: 0.16, spacing: 0.30, height: 0.66 },
     conditions: { nonsocial: true, social: true, scrambled: true },
-    views: [{ name: 'a_original', yaw: 0 }, { name: 'b_left30', yaw: -30 }, { name: 'c_right30', yaw: 30 }],
+    views: [{ name: 'a_original', yaw: 0 }, { name: 'b_left15', yaw: -15 }, { name: 'c_right15', yaw: 15 },
+            { name: 'd_left30', yaw: -30 }, { name: 'e_right30', yaw: 30 }],
     camera: { baseYaw: 22, elevation: 12, frameWidth: 6.0 },
     image: { width: 800, height: 600, background: '#000000', targetArea: 0.13, supersample: 2 },
     luminance: { mode: 'per-object-view', target: 'auto' },  // target: 'auto' or a number

@@ -58,7 +58,11 @@ function loadStored() {
     const t = localStorage.getItem('fribble-settings');
     if (!t) return null;
     const o = JSON.parse(t);
-    return (o.version || 1) < 2 ? null : merge(defaults(), o);   // older browser settings: start from the new defaults
+    if ((o.version || 1) < 2) return null;   // older browser settings: start from the new defaults
+    // the old default of 3 views (0, ±30) becomes the new default of 5 views (0, ±15, ±30)
+    const old = [['a_original', 0], ['b_left30', -30], ['c_right30', 30]];
+    if (Array.isArray(o.views) && o.views.length === 3 && o.views.every((v, i) => v.name === old[i][0] && v.yaw === old[i][1])) delete o.views;
+    return merge(defaults(), o);
   } catch { return null; }
 }
 
@@ -223,7 +227,7 @@ function renderSettings() {
           const vs = e.target.value.split(',').map(t => t.split(':').map(x => x.trim())).filter(t => t[0])
             .map(([n, y]) => ({ name: n.replace(/[^\w-]/g, '_'), yaw: parseFloat(y) || 0 }));
           if (vs.length) { S.views = vs; changed(); }
-        } }), 'rotation relative to the original view; e.g. a_original: 0, b_left30: -30, c_right30: 30'),
+        } }), 'rotation relative to the original view; e.g. a_original: 0, b_left15: -15, c_right15: 15, d_left30: -30, e_right30: 30'),
       el('div', { class: 'row' },
         field('base turn °', numInput('camera.baseYaw')), field('camera elevation °', numInput('camera.elevation')),
         field('frame width', numInput('camera.frameWidth', { min: 2, step: 0.1 }), 'world units visible')),
@@ -263,7 +267,7 @@ function conditionSection() {
   const sub = (...kids) => el('div', { class: 'subrules' }, ...kids);
   const withNum = (chk, path) => el('span', { class: 'checkwrap' }, chk, numInput(path, { min: 0, int: true, cls: 'tiny' }));
   return section('1 · Condition sets', true,
-    el('p', { class: 'hint' }, 'Split the pool into the conditions of the experiment. Within one participant, every object is used in only one condition. Results appear at the top of the page.'),
+    el('p', { class: 'hint' }, 'The stimulus pool (section 2) is generated first, with every object in every view. This section then samples from that fixed pool: changing it never changes the stimuli, only which ones go to which condition. Within one participant, every object is used in only one condition. Results appear at the top of the page.'),
     table,
     el('button', { onclick: () => { A.conditions.push({ name: 'Condition' + (A.conditions.length + 1), role: 'box', count: 5, rest: false, views: 'first' }); changed(); renderSettings(); } }, '+ add condition'),
     el('div', { class: 'row' },
