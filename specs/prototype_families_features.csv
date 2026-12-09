@@ -1,0 +1,13 @@
+id,complexity,family,changed_features,matched_simple_id,body_shape,body_color,part1_type,part1_slot,part1_color,part2_type,part2_slot,part2_color,part3_type,part3_slot,part3_color,part4_type,part4_slot,part4_color,part5_type,part5_slot,part5_color
+F01_P,complex,F01,0,,box,orange,zigzag,lower_left,blue,loop,left,red,paddle,lower_right,lime,cluster,top,magenta,spike,upper_left,magenta
+F01_d1_1,complex,F01,1,,box,orange,zigzag,lower_left,blue,loop,left,red,fork,lower_right,lime,cluster,top,magenta,spike,upper_left,magenta
+F01_d2_1,complex,F01,2,,box,orange,spiral,lower_left,blue,disc,left,red,paddle,lower_right,lime,cluster,top,magenta,spike,upper_left,magenta
+F01_d3_1,complex,F01,3,,box,orange,knob,lower_left,blue,hook,left,red,disc,lower_right,lime,cluster,top,magenta,spike,upper_left,magenta
+F02_P,complex,F02,0,,bean,magenta,spiral,top,violet,hook,left,green,horn,right,yellow,peg,upper_right,sky,knob,upper_left,orange
+F02_d1_1,complex,F02,1,,bean,lime,spiral,top,violet,hook,left,green,horn,right,yellow,peg,upper_right,sky,knob,upper_left,orange
+F02_d2_1,complex,F02,2,,bean,magenta,spiral,top,violet,hook,left,green,fork,right,yellow,fin,upper_right,sky,knob,upper_left,orange
+F02_d3_1,complex,F02,3,,box,red,spiral,top,violet,hook,left,green,zigzag,right,yellow,peg,upper_right,sky,knob,upper_left,orange
+F03_P,complex,F03,0,,egg,yellow,fork,lower_right,teal,disc,bottom,teal,fin,lower_left,teal,loop,upper_left,teal,spiral,right,teal
+F03_d1_1,complex,F03,1,,egg,green,fork,lower_right,teal,disc,bottom,teal,fin,lower_left,teal,loop,upper_left,teal,spiral,right,teal
+F03_d2_1,complex,F03,2,,box,magenta,fork,lower_right,teal,disc,bottom,teal,fin,lower_left,teal,loop,upper_left,teal,spiral,right,teal
+F03_d3_1,complex,F03,3,,egg,yellow,peg,lower_right,teal,paddle,bottom,teal,cluster,lower_left,teal,loop,upper_left,teal,spiral,right,teal

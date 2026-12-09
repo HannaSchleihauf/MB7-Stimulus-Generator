@@ -1,0 +1,974 @@
+{
+ "generator": "design.py",
+ "mode": "families",
+ "args": {
+  "mode": "families",
+  "n_families": 3,
+  "complexity": "complex",
+  "levels": [
+   1,
+   2,
+   3
+  ],
+  "per_level": 1,
+  "seed": 2,
+  "out": "specs/prototype_families.json"
+ },
+ "palette": {
+  "red": "#f17074",
+  "orange": "#e87f25",
+  "yellow": "#ba9c0a",
+  "lime": "#70b445",
+  "green": "#08ba87",
+  "teal": "#09b4bb",
+  "sky": "#03abec",
+  "blue": "#7997ff",
+  "violet": "#b682ed",
+  "magenta": "#de73bd"
+ },
+ "palette_oklab_L": 0.7,
+ "slots": {
+  "top": [
+   0.0,
+   0.15,
+   1.0
+  ],
+  "upper_left": [
+   -0.72,
+   0.15,
+   0.7
+  ],
+  "upper_right": [
+   0.72,
+   0.15,
+   0.7
+  ],
+  "left": [
+   -1.0,
+   0.2,
+   0.05
+  ],
+  "right": [
+   1.0,
+   0.2,
+   0.05
+  ],
+  "lower_left": [
+   -0.72,
+   0.15,
+   -0.7
+  ],
+  "lower_right": [
+   0.72,
+   0.15,
+   -0.7
+  ],
+  "bottom": [
+   0.0,
+   0.15,
+   -1.0
+  ]
+ },
+ "objects": [
+  {
+   "id": "F01_P",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "orange",
+    "sx": 0.9,
+    "sz": 1.081,
+    "depth": 1.034
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "zigzag",
+     "color": "blue",
+     "length": 1.081,
+     "thickness": 0.116,
+     "bend": 0.727,
+     "twist": -2.8
+    },
+    {
+     "slot": "left",
+     "type": "loop",
+     "color": "red",
+     "length": 1.105,
+     "thickness": 0.101,
+     "bend": 0.945,
+     "twist": -3.8
+    },
+    {
+     "slot": "lower_right",
+     "type": "paddle",
+     "color": "lime",
+     "length": 0.996,
+     "thickness": 0.097,
+     "bend": -0.506,
+     "twist": -16.3
+    },
+    {
+     "slot": "top",
+     "type": "cluster",
+     "color": "magenta",
+     "length": 0.926,
+     "thickness": 0.105,
+     "bend": -0.997,
+     "twist": -2.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "spike",
+     "color": "magenta",
+     "length": 1.117,
+     "thickness": 0.113,
+     "bend": 0.617,
+     "twist": 17.9
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.199,
+     0.27
+    ],
+    [
+     -0.193,
+     0.746
+    ]
+   ],
+   "family": "F01",
+   "changed_features": 0
+  },
+  {
+   "id": "F01_d1_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "orange",
+    "sx": 0.9,
+    "sz": 1.081,
+    "depth": 1.034
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "zigzag",
+     "color": "blue",
+     "length": 1.081,
+     "thickness": 0.116,
+     "bend": 0.727,
+     "twist": -2.8
+    },
+    {
+     "slot": "left",
+     "type": "loop",
+     "color": "red",
+     "length": 1.105,
+     "thickness": 0.101,
+     "bend": 0.945,
+     "twist": -3.8
+    },
+    {
+     "slot": "lower_right",
+     "type": "fork",
+     "color": "lime",
+     "length": 0.996,
+     "thickness": 0.097,
+     "bend": -0.506,
+     "twist": -16.3
+    },
+    {
+     "slot": "top",
+     "type": "cluster",
+     "color": "magenta",
+     "length": 0.926,
+     "thickness": 0.105,
+     "bend": -0.997,
+     "twist": -2.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "spike",
+     "color": "magenta",
+     "length": 1.117,
+     "thickness": 0.113,
+     "bend": 0.617,
+     "twist": 17.9
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.199,
+     0.27
+    ],
+    [
+     -0.193,
+     0.746
+    ]
+   ],
+   "family": "F01",
+   "changed_features": 1
+  },
+  {
+   "id": "F01_d2_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "orange",
+    "sx": 0.9,
+    "sz": 1.081,
+    "depth": 1.034
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "spiral",
+     "color": "blue",
+     "length": 1.081,
+     "thickness": 0.116,
+     "bend": 0.727,
+     "twist": -2.8
+    },
+    {
+     "slot": "left",
+     "type": "disc",
+     "color": "red",
+     "length": 1.105,
+     "thickness": 0.101,
+     "bend": 0.945,
+     "twist": -3.8
+    },
+    {
+     "slot": "lower_right",
+     "type": "paddle",
+     "color": "lime",
+     "length": 0.996,
+     "thickness": 0.097,
+     "bend": -0.506,
+     "twist": -16.3
+    },
+    {
+     "slot": "top",
+     "type": "cluster",
+     "color": "magenta",
+     "length": 0.926,
+     "thickness": 0.105,
+     "bend": -0.997,
+     "twist": -2.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "spike",
+     "color": "magenta",
+     "length": 1.117,
+     "thickness": 0.113,
+     "bend": 0.617,
+     "twist": 17.9
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.199,
+     0.27
+    ],
+    [
+     -0.193,
+     0.746
+    ]
+   ],
+   "family": "F01",
+   "changed_features": 2
+  },
+  {
+   "id": "F01_d3_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "orange",
+    "sx": 0.9,
+    "sz": 1.081,
+    "depth": 1.034
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "knob",
+     "color": "blue",
+     "length": 1.081,
+     "thickness": 0.116,
+     "bend": 0.727,
+     "twist": -2.8
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "red",
+     "length": 1.105,
+     "thickness": 0.101,
+     "bend": 0.945,
+     "twist": -3.8
+    },
+    {
+     "slot": "lower_right",
+     "type": "disc",
+     "color": "lime",
+     "length": 0.996,
+     "thickness": 0.097,
+     "bend": -0.506,
+     "twist": -16.3
+    },
+    {
+     "slot": "top",
+     "type": "cluster",
+     "color": "magenta",
+     "length": 0.926,
+     "thickness": 0.105,
+     "bend": -0.997,
+     "twist": -2.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "spike",
+     "color": "magenta",
+     "length": 1.117,
+     "thickness": 0.113,
+     "bend": 0.617,
+     "twist": 17.9
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.199,
+     0.27
+    ],
+    [
+     -0.193,
+     0.746
+    ]
+   ],
+   "family": "F01",
+   "changed_features": 3
+  },
+  {
+   "id": "F02_P",
+   "complexity": "complex",
+   "body": {
+    "shape": "bean",
+    "color": "magenta",
+    "sx": 1.054,
+    "sz": 0.997,
+    "depth": 0.905
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "spiral",
+     "color": "violet",
+     "length": 1.091,
+     "thickness": 0.107,
+     "bend": 0.587,
+     "twist": -14.6
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "green",
+     "length": 1.127,
+     "thickness": 0.109,
+     "bend": -0.871,
+     "twist": -7.9
+    },
+    {
+     "slot": "right",
+     "type": "horn",
+     "color": "yellow",
+     "length": 1.149,
+     "thickness": 0.093,
+     "bend": -0.564,
+     "twist": -13.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "peg",
+     "color": "sky",
+     "length": 0.848,
+     "thickness": 0.098,
+     "bend": -0.966,
+     "twist": -22.0
+    },
+    {
+     "slot": "upper_left",
+     "type": "knob",
+     "color": "orange",
+     "length": 0.927,
+     "thickness": 0.095,
+     "bend": -0.45,
+     "twist": 22.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.185,
+     0.29
+    ],
+    [
+     0.125,
+     0.713
+    ]
+   ],
+   "family": "F02",
+   "changed_features": 0
+  },
+  {
+   "id": "F02_d1_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "bean",
+    "color": "lime",
+    "sx": 1.054,
+    "sz": 0.997,
+    "depth": 0.905
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "spiral",
+     "color": "violet",
+     "length": 1.091,
+     "thickness": 0.107,
+     "bend": 0.587,
+     "twist": -14.6
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "green",
+     "length": 1.127,
+     "thickness": 0.109,
+     "bend": -0.871,
+     "twist": -7.9
+    },
+    {
+     "slot": "right",
+     "type": "horn",
+     "color": "yellow",
+     "length": 1.149,
+     "thickness": 0.093,
+     "bend": -0.564,
+     "twist": -13.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "peg",
+     "color": "sky",
+     "length": 0.848,
+     "thickness": 0.098,
+     "bend": -0.966,
+     "twist": -22.0
+    },
+    {
+     "slot": "upper_left",
+     "type": "knob",
+     "color": "orange",
+     "length": 0.927,
+     "thickness": 0.095,
+     "bend": -0.45,
+     "twist": 22.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.185,
+     0.29
+    ],
+    [
+     0.125,
+     0.713
+    ]
+   ],
+   "family": "F02",
+   "changed_features": 1
+  },
+  {
+   "id": "F02_d2_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "bean",
+    "color": "magenta",
+    "sx": 1.054,
+    "sz": 0.997,
+    "depth": 0.905
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "spiral",
+     "color": "violet",
+     "length": 1.091,
+     "thickness": 0.107,
+     "bend": 0.587,
+     "twist": -14.6
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "green",
+     "length": 1.127,
+     "thickness": 0.109,
+     "bend": -0.871,
+     "twist": -7.9
+    },
+    {
+     "slot": "right",
+     "type": "fork",
+     "color": "yellow",
+     "length": 1.149,
+     "thickness": 0.093,
+     "bend": -0.564,
+     "twist": -13.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "fin",
+     "color": "sky",
+     "length": 0.848,
+     "thickness": 0.098,
+     "bend": -0.966,
+     "twist": -22.0
+    },
+    {
+     "slot": "upper_left",
+     "type": "knob",
+     "color": "orange",
+     "length": 0.927,
+     "thickness": 0.095,
+     "bend": -0.45,
+     "twist": 22.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.185,
+     0.29
+    ],
+    [
+     0.125,
+     0.713
+    ]
+   ],
+   "family": "F02",
+   "changed_features": 2
+  },
+  {
+   "id": "F02_d3_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "red",
+    "sx": 1.054,
+    "sz": 0.997,
+    "depth": 0.905
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "spiral",
+     "color": "violet",
+     "length": 1.091,
+     "thickness": 0.107,
+     "bend": 0.587,
+     "twist": -14.6
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "green",
+     "length": 1.127,
+     "thickness": 0.109,
+     "bend": -0.871,
+     "twist": -7.9
+    },
+    {
+     "slot": "right",
+     "type": "zigzag",
+     "color": "yellow",
+     "length": 1.149,
+     "thickness": 0.093,
+     "bend": -0.564,
+     "twist": -13.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "peg",
+     "color": "sky",
+     "length": 0.848,
+     "thickness": 0.098,
+     "bend": -0.966,
+     "twist": -22.0
+    },
+    {
+     "slot": "upper_left",
+     "type": "knob",
+     "color": "orange",
+     "length": 0.927,
+     "thickness": 0.095,
+     "bend": -0.45,
+     "twist": 22.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.185,
+     0.29
+    ],
+    [
+     0.125,
+     0.713
+    ]
+   ],
+   "family": "F02",
+   "changed_features": 3
+  },
+  {
+   "id": "F03_P",
+   "complexity": "complex",
+   "body": {
+    "shape": "egg",
+    "color": "yellow",
+    "sx": 0.949,
+    "sz": 0.997,
+    "depth": 0.927
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "fork",
+     "color": "teal",
+     "length": 1.093,
+     "thickness": 0.091,
+     "bend": -0.711,
+     "twist": 14.1
+    },
+    {
+     "slot": "bottom",
+     "type": "disc",
+     "color": "teal",
+     "length": 0.85,
+     "thickness": 0.119,
+     "bend": 0.557,
+     "twist": 23.5
+    },
+    {
+     "slot": "lower_left",
+     "type": "fin",
+     "color": "teal",
+     "length": 1.035,
+     "thickness": 0.098,
+     "bend": -0.497,
+     "twist": -20.2
+    },
+    {
+     "slot": "upper_left",
+     "type": "loop",
+     "color": "teal",
+     "length": 1.148,
+     "thickness": 0.097,
+     "bend": 0.444,
+     "twist": -21.0
+    },
+    {
+     "slot": "right",
+     "type": "spiral",
+     "color": "teal",
+     "length": 0.89,
+     "thickness": 0.103,
+     "bend": -0.491,
+     "twist": -5.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.193,
+     0.267
+    ],
+    [
+     0.098,
+     0.71
+    ]
+   ],
+   "family": "F03",
+   "changed_features": 0
+  },
+  {
+   "id": "F03_d1_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "egg",
+    "color": "green",
+    "sx": 0.949,
+    "sz": 0.997,
+    "depth": 0.927
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "fork",
+     "color": "teal",
+     "length": 1.093,
+     "thickness": 0.091,
+     "bend": -0.711,
+     "twist": 14.1
+    },
+    {
+     "slot": "bottom",
+     "type": "disc",
+     "color": "teal",
+     "length": 0.85,
+     "thickness": 0.119,
+     "bend": 0.557,
+     "twist": 23.5
+    },
+    {
+     "slot": "lower_left",
+     "type": "fin",
+     "color": "teal",
+     "length": 1.035,
+     "thickness": 0.098,
+     "bend": -0.497,
+     "twist": -20.2
+    },
+    {
+     "slot": "upper_left",
+     "type": "loop",
+     "color": "teal",
+     "length": 1.148,
+     "thickness": 0.097,
+     "bend": 0.444,
+     "twist": -21.0
+    },
+    {
+     "slot": "right",
+     "type": "spiral",
+     "color": "teal",
+     "length": 0.89,
+     "thickness": 0.103,
+     "bend": -0.491,
+     "twist": -5.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.193,
+     0.267
+    ],
+    [
+     0.098,
+     0.71
+    ]
+   ],
+   "family": "F03",
+   "changed_features": 1
+  },
+  {
+   "id": "F03_d2_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "magenta",
+    "sx": 0.949,
+    "sz": 0.997,
+    "depth": 0.927
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "fork",
+     "color": "teal",
+     "length": 1.093,
+     "thickness": 0.091,
+     "bend": -0.711,
+     "twist": 14.1
+    },
+    {
+     "slot": "bottom",
+     "type": "disc",
+     "color": "teal",
+     "length": 0.85,
+     "thickness": 0.119,
+     "bend": 0.557,
+     "twist": 23.5
+    },
+    {
+     "slot": "lower_left",
+     "type": "fin",
+     "color": "teal",
+     "length": 1.035,
+     "thickness": 0.098,
+     "bend": -0.497,
+     "twist": -20.2
+    },
+    {
+     "slot": "upper_left",
+     "type": "loop",
+     "color": "teal",
+     "length": 1.148,
+     "thickness": 0.097,
+     "bend": 0.444,
+     "twist": -21.0
+    },
+    {
+     "slot": "right",
+     "type": "spiral",
+     "color": "teal",
+     "length": 0.89,
+     "thickness": 0.103,
+     "bend": -0.491,
+     "twist": -5.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.193,
+     0.267
+    ],
+    [
+     0.098,
+     0.71
+    ]
+   ],
+   "family": "F03",
+   "changed_features": 2
+  },
+  {
+   "id": "F03_d3_1",
+   "complexity": "complex",
+   "body": {
+    "shape": "egg",
+    "color": "yellow",
+    "sx": 0.949,
+    "sz": 0.997,
+    "depth": 0.927
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "peg",
+     "color": "teal",
+     "length": 1.093,
+     "thickness": 0.091,
+     "bend": -0.711,
+     "twist": 14.1
+    },
+    {
+     "slot": "bottom",
+     "type": "paddle",
+     "color": "teal",
+     "length": 0.85,
+     "thickness": 0.119,
+     "bend": 0.557,
+     "twist": 23.5
+    },
+    {
+     "slot": "lower_left",
+     "type": "cluster",
+     "color": "teal",
+     "length": 1.035,
+     "thickness": 0.098,
+     "bend": -0.497,
+     "twist": -20.2
+    },
+    {
+     "slot": "upper_left",
+     "type": "loop",
+     "color": "teal",
+     "length": 1.148,
+     "thickness": 0.097,
+     "bend": 0.444,
+     "twist": -21.0
+    },
+    {
+     "slot": "right",
+     "type": "spiral",
+     "color": "teal",
+     "length": 0.89,
+     "thickness": 0.103,
+     "bend": -0.491,
+     "twist": -5.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.193,
+     0.267
+    ],
+    [
+     0.098,
+     0.71
+    ]
+   ],
+   "family": "F03",
+   "changed_features": 3
+  }
+ ]
+}

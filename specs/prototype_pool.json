@@ -1,0 +1,1618 @@
+{
+ "generator": "design.py",
+ "mode": "pool",
+ "args": {
+  "mode": "pool",
+  "n_simple": 13,
+  "n_complex": 13,
+  "nested": false,
+  "min_dist_simple": 2,
+  "min_dist_complex": 3,
+  "seed": 1,
+  "out": "specs/prototype_pool.json"
+ },
+ "palette": {
+  "red": "#f17074",
+  "orange": "#e87f25",
+  "yellow": "#ba9c0a",
+  "lime": "#70b445",
+  "green": "#08ba87",
+  "teal": "#09b4bb",
+  "sky": "#03abec",
+  "blue": "#7997ff",
+  "violet": "#b682ed",
+  "magenta": "#de73bd"
+ },
+ "palette_oklab_L": 0.7,
+ "slots": {
+  "top": [
+   0.0,
+   0.15,
+   1.0
+  ],
+  "upper_left": [
+   -0.72,
+   0.15,
+   0.7
+  ],
+  "upper_right": [
+   0.72,
+   0.15,
+   0.7
+  ],
+  "left": [
+   -1.0,
+   0.2,
+   0.05
+  ],
+  "right": [
+   1.0,
+   0.2,
+   0.05
+  ],
+  "lower_left": [
+   -0.72,
+   0.15,
+   -0.7
+  ],
+  "lower_right": [
+   0.72,
+   0.15,
+   -0.7
+  ],
+  "bottom": [
+   0.0,
+   0.15,
+   -1.0
+  ]
+ },
+ "objects": [
+  {
+   "id": "S001",
+   "complexity": "simple",
+   "body": {
+    "shape": "pentaprism",
+    "color": "magenta",
+    "sx": 1.083,
+    "sz": 1.063,
+    "depth": 0.914
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "hook",
+     "color": "red",
+     "length": 1.113,
+     "thickness": 0.102,
+     "bend": -0.817,
+     "twist": -11.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "fork",
+     "color": "orange",
+     "length": 1.115,
+     "thickness": 0.091,
+     "bend": -0.79,
+     "twist": -24.5
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.262,
+     0.296
+    ],
+    [
+     -0.195,
+     0.753
+    ]
+   ]
+  },
+  {
+   "id": "S002",
+   "complexity": "simple",
+   "body": {
+    "shape": "cone_trunc",
+    "color": "blue",
+    "sx": 1.013,
+    "sz": 0.963,
+    "depth": 1.019
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "peg",
+     "color": "violet",
+     "length": 0.916,
+     "thickness": 0.112,
+     "bend": 0.705,
+     "twist": 20.5
+    },
+    {
+     "slot": "upper_left",
+     "type": "spiral",
+     "color": "green",
+     "length": 0.899,
+     "thickness": 0.119,
+     "bend": 0.908,
+     "twist": 0.3
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.238,
+     0.269
+    ],
+    [
+     0.131,
+     0.766
+    ]
+   ]
+  },
+  {
+   "id": "S003",
+   "complexity": "simple",
+   "body": {
+    "shape": "egg",
+    "color": "teal",
+    "sx": 0.901,
+    "sz": 1.039,
+    "depth": 0.877
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "cluster",
+     "color": "yellow",
+     "length": 0.908,
+     "thickness": 0.115,
+     "bend": 0.788,
+     "twist": -16.6
+    },
+    {
+     "slot": "lower_right",
+     "type": "zigzag",
+     "color": "yellow",
+     "length": 1.07,
+     "thickness": 0.106,
+     "bend": -0.643,
+     "twist": -7.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.235,
+     0.212
+    ],
+    [
+     -0.16,
+     0.796
+    ]
+   ]
+  },
+  {
+   "id": "S004",
+   "complexity": "simple",
+   "body": {
+    "shape": "box",
+    "color": "lime",
+    "sx": 1.068,
+    "sz": 1.077,
+    "depth": 1.072
+   },
+   "parts": [
+    {
+     "slot": "bottom",
+     "type": "disc",
+     "color": "blue",
+     "length": 0.999,
+     "thickness": 0.096,
+     "bend": 0.691,
+     "twist": -7.2
+    },
+    {
+     "slot": "top",
+     "type": "loop",
+     "color": "teal",
+     "length": 0.988,
+     "thickness": 0.109,
+     "bend": 0.675,
+     "twist": -23.6
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.256,
+     0.246
+    ],
+    [
+     0.086,
+     0.709
+    ]
+   ]
+  },
+  {
+   "id": "S005",
+   "complexity": "simple",
+   "body": {
+    "shape": "bean",
+    "color": "yellow",
+    "sx": 0.888,
+    "sz": 1.106,
+    "depth": 0.868
+   },
+   "parts": [
+    {
+     "slot": "right",
+     "type": "paddle",
+     "color": "lime",
+     "length": 0.921,
+     "thickness": 0.092,
+     "bend": -0.553,
+     "twist": 22.6
+    },
+    {
+     "slot": "lower_left",
+     "type": "spike",
+     "color": "magenta",
+     "length": 1.049,
+     "thickness": 0.104,
+     "bend": 0.698,
+     "twist": -19.3
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.226,
+     0.231
+    ],
+    [
+     -0.088,
+     0.711
+    ]
+   ]
+  },
+  {
+   "id": "S006",
+   "complexity": "simple",
+   "body": {
+    "shape": "icosphere",
+    "color": "violet",
+    "sx": 0.984,
+    "sz": 1.114,
+    "depth": 0.906
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "fin",
+     "color": "sky",
+     "length": 1.142,
+     "thickness": 0.109,
+     "bend": 0.534,
+     "twist": 7.4
+    },
+    {
+     "slot": "right",
+     "type": "knob",
+     "color": "sky",
+     "length": 1.031,
+     "thickness": 0.103,
+     "bend": 0.475,
+     "twist": -14.4
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.217,
+     0.283
+    ],
+    [
+     0.112,
+     0.794
+    ]
+   ]
+  },
+  {
+   "id": "S007",
+   "complexity": "simple",
+   "body": {
+    "shape": "dome",
+    "color": "orange",
+    "sx": 0.98,
+    "sz": 0.941,
+    "depth": 0.852
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "horn",
+     "color": "lime",
+     "length": 0.921,
+     "thickness": 0.096,
+     "bend": 0.755,
+     "twist": -0.4
+    },
+    {
+     "slot": "upper_right",
+     "type": "cluster",
+     "color": "teal",
+     "length": 0.904,
+     "thickness": 0.105,
+     "bend": 0.767,
+     "twist": -4.9
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.182,
+     0.204
+    ],
+    [
+     -0.116,
+     0.799
+    ]
+   ]
+  },
+  {
+   "id": "S008",
+   "complexity": "simple",
+   "body": {
+    "shape": "wedge",
+    "color": "green",
+    "sx": 0.983,
+    "sz": 0.944,
+    "depth": 0.874
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "peg",
+     "color": "red",
+     "length": 0.83,
+     "thickness": 0.095,
+     "bend": -0.561,
+     "twist": -8.4
+    },
+    {
+     "slot": "lower_left",
+     "type": "fin",
+     "color": "blue",
+     "length": 0.929,
+     "thickness": 0.1,
+     "bend": 0.541,
+     "twist": 22.2
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.196,
+     0.246
+    ],
+    [
+     -0.071,
+     0.704
+    ]
+   ]
+  },
+  {
+   "id": "S009",
+   "complexity": "simple",
+   "body": {
+    "shape": "hexprism",
+    "color": "sky",
+    "sx": 1.088,
+    "sz": 1.069,
+    "depth": 1.057
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "disc",
+     "color": "orange",
+     "length": 1.133,
+     "thickness": 0.101,
+     "bend": 0.739,
+     "twist": 21.3
+    },
+    {
+     "slot": "upper_right",
+     "type": "spike",
+     "color": "violet",
+     "length": 0.838,
+     "thickness": 0.091,
+     "bend": 0.407,
+     "twist": 8.5
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.23,
+     0.279
+    ],
+    [
+     0.208,
+     0.719
+    ]
+   ]
+  },
+  {
+   "id": "S010",
+   "complexity": "simple",
+   "body": {
+    "shape": "torus",
+    "color": "red",
+    "sx": 0.908,
+    "sz": 0.92,
+    "depth": 0.91
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "paddle",
+     "color": "magenta",
+     "length": 0.835,
+     "thickness": 0.11,
+     "bend": -0.416,
+     "twist": 14.3
+    },
+    {
+     "slot": "bottom",
+     "type": "fork",
+     "color": "magenta",
+     "length": 0.957,
+     "thickness": 0.099,
+     "bend": -0.439,
+     "twist": -9.1
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.193,
+     0.206
+    ],
+    [
+     -0.174,
+     0.798
+    ]
+   ]
+  },
+  {
+   "id": "S011",
+   "complexity": "simple",
+   "body": {
+    "shape": "pear",
+    "color": "blue",
+    "sx": 1.039,
+    "sz": 0.942,
+    "depth": 0.985
+   },
+   "parts": [
+    {
+     "slot": "bottom",
+     "type": "spiral",
+     "color": "green",
+     "length": 1.028,
+     "thickness": 0.109,
+     "bend": -0.634,
+     "twist": -9.7
+    },
+    {
+     "slot": "left",
+     "type": "loop",
+     "color": "green",
+     "length": 0.911,
+     "thickness": 0.115,
+     "bend": 0.548,
+     "twist": -20.0
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.209,
+     0.182
+    ],
+    [
+     0.099,
+     0.707
+    ]
+   ]
+  },
+  {
+   "id": "S012",
+   "complexity": "simple",
+   "body": {
+    "shape": "pyramid",
+    "color": "orange",
+    "sx": 0.885,
+    "sz": 0.882,
+    "depth": 1.038
+   },
+   "parts": [
+    {
+     "slot": "bottom",
+     "type": "horn",
+     "color": "sky",
+     "length": 1.132,
+     "thickness": 0.095,
+     "bend": -0.991,
+     "twist": 16.1
+    },
+    {
+     "slot": "right",
+     "type": "zigzag",
+     "color": "lime",
+     "length": 0.837,
+     "thickness": 0.105,
+     "bend": 0.476,
+     "twist": -14.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.274,
+     0.279
+    ],
+    [
+     0.175,
+     0.767
+    ]
+   ]
+  },
+  {
+   "id": "S013",
+   "complexity": "simple",
+   "body": {
+    "shape": "cylinder",
+    "color": "lime",
+    "sx": 0.952,
+    "sz": 1.009,
+    "depth": 0.862
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "hook",
+     "color": "blue",
+     "length": 0.959,
+     "thickness": 0.102,
+     "bend": 0.503,
+     "twist": -0.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "knob",
+     "color": "blue",
+     "length": 0.807,
+     "thickness": 0.111,
+     "bend": -0.756,
+     "twist": -18.1
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.228,
+     0.228
+    ],
+    [
+     -0.172,
+     0.723
+    ]
+   ]
+  },
+  {
+   "id": "C001",
+   "complexity": "complex",
+   "body": {
+    "shape": "box",
+    "color": "yellow",
+    "sx": 1.007,
+    "sz": 1.0,
+    "depth": 1.012
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "paddle",
+     "color": "violet",
+     "length": 1.135,
+     "thickness": 0.111,
+     "bend": 0.736,
+     "twist": 20.3
+    },
+    {
+     "slot": "upper_right",
+     "type": "cluster",
+     "color": "teal",
+     "length": 1.14,
+     "thickness": 0.097,
+     "bend": -0.858,
+     "twist": 7.3
+    },
+    {
+     "slot": "left",
+     "type": "spiral",
+     "color": "lime",
+     "length": 0.979,
+     "thickness": 0.114,
+     "bend": -0.587,
+     "twist": 9.6
+    },
+    {
+     "slot": "right",
+     "type": "fin",
+     "color": "sky",
+     "length": 0.858,
+     "thickness": 0.111,
+     "bend": 0.757,
+     "twist": 17.8
+    },
+    {
+     "slot": "upper_left",
+     "type": "disc",
+     "color": "blue",
+     "length": 0.862,
+     "thickness": 0.098,
+     "bend": -0.965,
+     "twist": 11.0
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.239,
+     0.227
+    ],
+    [
+     0.177,
+     0.738
+    ]
+   ]
+  },
+  {
+   "id": "C002",
+   "complexity": "complex",
+   "body": {
+    "shape": "wedge",
+    "color": "magenta",
+    "sx": 1.055,
+    "sz": 0.89,
+    "depth": 1.095
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "spike",
+     "color": "orange",
+     "length": 1.14,
+     "thickness": 0.101,
+     "bend": 0.638,
+     "twist": 20.5
+    },
+    {
+     "slot": "bottom",
+     "type": "fork",
+     "color": "orange",
+     "length": 1.018,
+     "thickness": 0.105,
+     "bend": -0.472,
+     "twist": 5.0
+    },
+    {
+     "slot": "left",
+     "type": "loop",
+     "color": "red",
+     "length": 1.031,
+     "thickness": 0.098,
+     "bend": 0.85,
+     "twist": -24.8
+    },
+    {
+     "slot": "lower_right",
+     "type": "peg",
+     "color": "green",
+     "length": 1.003,
+     "thickness": 0.091,
+     "bend": -0.901,
+     "twist": -14.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "zigzag",
+     "color": "orange",
+     "length": 0.99,
+     "thickness": 0.098,
+     "bend": 0.899,
+     "twist": -2.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.245,
+     0.239
+    ],
+    [
+     0.221,
+     0.777
+    ]
+   ]
+  },
+  {
+   "id": "C003",
+   "complexity": "complex",
+   "body": {
+    "shape": "torus",
+    "color": "blue",
+    "sx": 0.929,
+    "sz": 1.075,
+    "depth": 1.076
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "horn",
+     "color": "magenta",
+     "length": 1.0,
+     "thickness": 0.099,
+     "bend": 0.855,
+     "twist": -8.8
+    },
+    {
+     "slot": "lower_left",
+     "type": "knob",
+     "color": "magenta",
+     "length": 1.051,
+     "thickness": 0.101,
+     "bend": 0.604,
+     "twist": 11.6
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "yellow",
+     "length": 1.027,
+     "thickness": 0.101,
+     "bend": -0.734,
+     "twist": 24.7
+    },
+    {
+     "slot": "upper_right",
+     "type": "disc",
+     "color": "yellow",
+     "length": 1.145,
+     "thickness": 0.104,
+     "bend": 0.962,
+     "twist": 10.6
+    },
+    {
+     "slot": "lower_right",
+     "type": "zigzag",
+     "color": "yellow",
+     "length": 0.957,
+     "thickness": 0.11,
+     "bend": -0.616,
+     "twist": -24.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.25,
+     0.296
+    ],
+    [
+     -0.117,
+     0.762
+    ]
+   ]
+  },
+  {
+   "id": "C004",
+   "complexity": "complex",
+   "body": {
+    "shape": "pentaprism",
+    "color": "green",
+    "sx": 1.117,
+    "sz": 0.939,
+    "depth": 1.092
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "loop",
+     "color": "lime",
+     "length": 1.069,
+     "thickness": 0.114,
+     "bend": -0.61,
+     "twist": -11.8
+    },
+    {
+     "slot": "bottom",
+     "type": "spike",
+     "color": "violet",
+     "length": 0.99,
+     "thickness": 0.095,
+     "bend": 0.691,
+     "twist": -1.6
+    },
+    {
+     "slot": "upper_right",
+     "type": "horn",
+     "color": "teal",
+     "length": 0.979,
+     "thickness": 0.112,
+     "bend": 0.442,
+     "twist": -21.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "cluster",
+     "color": "red",
+     "length": 0.857,
+     "thickness": 0.111,
+     "bend": -0.814,
+     "twist": -4.9
+    },
+    {
+     "slot": "left",
+     "type": "fin",
+     "color": "teal",
+     "length": 1.012,
+     "thickness": 0.096,
+     "bend": -0.542,
+     "twist": -8.3
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.189,
+     0.28
+    ],
+    [
+     0.155,
+     0.737
+    ]
+   ]
+  },
+  {
+   "id": "C005",
+   "complexity": "complex",
+   "body": {
+    "shape": "bean",
+    "color": "sky",
+    "sx": 1.057,
+    "sz": 0.92,
+    "depth": 1.013
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "knob",
+     "color": "blue",
+     "length": 1.076,
+     "thickness": 0.116,
+     "bend": 0.83,
+     "twist": -12.1
+    },
+    {
+     "slot": "lower_left",
+     "type": "paddle",
+     "color": "green",
+     "length": 1.095,
+     "thickness": 0.091,
+     "bend": 0.59,
+     "twist": -3.4
+    },
+    {
+     "slot": "lower_right",
+     "type": "fork",
+     "color": "blue",
+     "length": 0.866,
+     "thickness": 0.109,
+     "bend": -0.923,
+     "twist": 4.0
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "green",
+     "length": 1.012,
+     "thickness": 0.098,
+     "bend": -0.483,
+     "twist": -18.1
+    },
+    {
+     "slot": "upper_left",
+     "type": "spiral",
+     "color": "blue",
+     "length": 0.908,
+     "thickness": 0.102,
+     "bend": -0.831,
+     "twist": 10.9
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.188,
+     0.207
+    ],
+    [
+     -0.114,
+     0.793
+    ]
+   ]
+  },
+  {
+   "id": "C006",
+   "complexity": "complex",
+   "body": {
+    "shape": "icosphere",
+    "color": "red",
+    "sx": 0.893,
+    "sz": 1.023,
+    "depth": 1.072
+   },
+   "parts": [
+    {
+     "slot": "lower_right",
+     "type": "peg",
+     "color": "sky",
+     "length": 0.833,
+     "thickness": 0.102,
+     "bend": 0.67,
+     "twist": 12.5
+    },
+    {
+     "slot": "upper_right",
+     "type": "loop",
+     "color": "sky",
+     "length": 1.087,
+     "thickness": 0.104,
+     "bend": 0.527,
+     "twist": 10.7
+    },
+    {
+     "slot": "upper_left",
+     "type": "hook",
+     "color": "sky",
+     "length": 1.008,
+     "thickness": 0.117,
+     "bend": -0.428,
+     "twist": 14.9
+    },
+    {
+     "slot": "right",
+     "type": "paddle",
+     "color": "sky",
+     "length": 1.111,
+     "thickness": 0.115,
+     "bend": 0.951,
+     "twist": -5.0
+    },
+    {
+     "slot": "bottom",
+     "type": "fork",
+     "color": "sky",
+     "length": 0.805,
+     "thickness": 0.094,
+     "bend": -0.739,
+     "twist": -12.3
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.236,
+     0.281
+    ],
+    [
+     0.231,
+     0.704
+    ]
+   ]
+  },
+  {
+   "id": "C007",
+   "complexity": "complex",
+   "body": {
+    "shape": "hexprism",
+    "color": "lime",
+    "sx": 0.89,
+    "sz": 0.946,
+    "depth": 0.879
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "spiral",
+     "color": "magenta",
+     "length": 0.957,
+     "thickness": 0.1,
+     "bend": 0.982,
+     "twist": 7.1
+    },
+    {
+     "slot": "right",
+     "type": "zigzag",
+     "color": "red",
+     "length": 0.821,
+     "thickness": 0.118,
+     "bend": -0.61,
+     "twist": 5.3
+    },
+    {
+     "slot": "upper_right",
+     "type": "fin",
+     "color": "magenta",
+     "length": 0.983,
+     "thickness": 0.092,
+     "bend": 0.728,
+     "twist": 1.9
+    },
+    {
+     "slot": "lower_right",
+     "type": "disc",
+     "color": "magenta",
+     "length": 0.948,
+     "thickness": 0.11,
+     "bend": 0.846,
+     "twist": 11.1
+    },
+    {
+     "slot": "left",
+     "type": "horn",
+     "color": "violet",
+     "length": 0.862,
+     "thickness": 0.093,
+     "bend": -0.951,
+     "twist": 17.7
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.186,
+     0.191
+    ],
+    [
+     0.213,
+     0.747
+    ]
+   ]
+  },
+  {
+   "id": "C008",
+   "complexity": "complex",
+   "body": {
+    "shape": "cylinder",
+    "color": "orange",
+    "sx": 1.116,
+    "sz": 0.89,
+    "depth": 0.983
+   },
+   "parts": [
+    {
+     "slot": "upper_right",
+     "type": "peg",
+     "color": "lime",
+     "length": 1.08,
+     "thickness": 0.093,
+     "bend": -0.916,
+     "twist": -22.1
+    },
+    {
+     "slot": "lower_right",
+     "type": "spike",
+     "color": "lime",
+     "length": 1.057,
+     "thickness": 0.098,
+     "bend": 0.884,
+     "twist": 17.8
+    },
+    {
+     "slot": "top",
+     "type": "cluster",
+     "color": "lime",
+     "length": 0.949,
+     "thickness": 0.097,
+     "bend": -0.598,
+     "twist": -8.1
+    },
+    {
+     "slot": "right",
+     "type": "knob",
+     "color": "lime",
+     "length": 0.837,
+     "thickness": 0.11,
+     "bend": 0.714,
+     "twist": 2.9
+    },
+    {
+     "slot": "left",
+     "type": "disc",
+     "color": "lime",
+     "length": 1.114,
+     "thickness": 0.115,
+     "bend": 0.846,
+     "twist": -15.0
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.243,
+     0.192
+    ],
+    [
+     -0.119,
+     0.757
+    ]
+   ]
+  },
+  {
+   "id": "C009",
+   "complexity": "complex",
+   "body": {
+    "shape": "pyramid",
+    "color": "violet",
+    "sx": 1.076,
+    "sz": 1.036,
+    "depth": 0.928
+   },
+   "parts": [
+    {
+     "slot": "upper_left",
+     "type": "spike",
+     "color": "red",
+     "length": 0.852,
+     "thickness": 0.117,
+     "bend": 0.871,
+     "twist": 3.7
+    },
+    {
+     "slot": "top",
+     "type": "hook",
+     "color": "yellow",
+     "length": 0.968,
+     "thickness": 0.117,
+     "bend": 0.889,
+     "twist": 21.3
+    },
+    {
+     "slot": "left",
+     "type": "cluster",
+     "color": "red",
+     "length": 0.847,
+     "thickness": 0.106,
+     "bend": 0.87,
+     "twist": 10.1
+    },
+    {
+     "slot": "bottom",
+     "type": "spiral",
+     "color": "yellow",
+     "length": 1.147,
+     "thickness": 0.114,
+     "bend": 0.642,
+     "twist": -1.8
+    },
+    {
+     "slot": "lower_left",
+     "type": "zigzag",
+     "color": "teal",
+     "length": 0.978,
+     "thickness": 0.091,
+     "bend": 0.812,
+     "twist": 3.1
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.202,
+     0.229
+    ],
+    [
+     0.196,
+     0.705
+    ]
+   ]
+  },
+  {
+   "id": "C010",
+   "complexity": "complex",
+   "body": {
+    "shape": "egg",
+    "color": "teal",
+    "sx": 1.052,
+    "sz": 0.929,
+    "depth": 0.867
+   },
+   "parts": [
+    {
+     "slot": "lower_left",
+     "type": "horn",
+     "color": "violet",
+     "length": 0.929,
+     "thickness": 0.115,
+     "bend": 0.532,
+     "twist": -15.0
+    },
+    {
+     "slot": "left",
+     "type": "loop",
+     "color": "orange",
+     "length": 0.949,
+     "thickness": 0.11,
+     "bend": -0.879,
+     "twist": 11.3
+    },
+    {
+     "slot": "upper_right",
+     "type": "fork",
+     "color": "green",
+     "length": 0.87,
+     "thickness": 0.112,
+     "bend": 0.709,
+     "twist": -0.6
+    },
+    {
+     "slot": "right",
+     "type": "paddle",
+     "color": "violet",
+     "length": 1.109,
+     "thickness": 0.114,
+     "bend": 0.424,
+     "twist": 17.6
+    },
+    {
+     "slot": "bottom",
+     "type": "knob",
+     "color": "orange",
+     "length": 0.866,
+     "thickness": 0.099,
+     "bend": -0.724,
+     "twist": 16.1
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     0.296,
+     0.245
+    ],
+    [
+     -0.164,
+     0.755
+    ]
+   ]
+  },
+  {
+   "id": "C011",
+   "complexity": "complex",
+   "body": {
+    "shape": "dome",
+    "color": "sky",
+    "sx": 1.01,
+    "sz": 1.076,
+    "depth": 1.088
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "peg",
+     "color": "blue",
+     "length": 0.955,
+     "thickness": 0.094,
+     "bend": -0.552,
+     "twist": -24.5
+    },
+    {
+     "slot": "left",
+     "type": "fin",
+     "color": "blue",
+     "length": 1.032,
+     "thickness": 0.091,
+     "bend": 0.641,
+     "twist": 21.8
+    },
+    {
+     "slot": "upper_left",
+     "type": "disc",
+     "color": "green",
+     "length": 1.115,
+     "thickness": 0.118,
+     "bend": -0.63,
+     "twist": -1.8
+    },
+    {
+     "slot": "upper_right",
+     "type": "zigzag",
+     "color": "blue",
+     "length": 1.062,
+     "thickness": 0.104,
+     "bend": 0.633,
+     "twist": 15.2
+    },
+    {
+     "slot": "bottom",
+     "type": "paddle",
+     "color": "teal",
+     "length": 0.851,
+     "thickness": 0.094,
+     "bend": -0.888,
+     "twist": -6.6
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.251,
+     0.214
+    ],
+    [
+     0.25,
+     0.726
+    ]
+   ]
+  },
+  {
+   "id": "C012",
+   "complexity": "complex",
+   "body": {
+    "shape": "pear",
+    "color": "blue",
+    "sx": 1.046,
+    "sz": 0.984,
+    "depth": 1.044
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "peg",
+     "color": "red",
+     "length": 0.845,
+     "thickness": 0.119,
+     "bend": -0.838,
+     "twist": -19.8
+    },
+    {
+     "slot": "lower_right",
+     "type": "fork",
+     "color": "green",
+     "length": 1.071,
+     "thickness": 0.093,
+     "bend": -0.901,
+     "twist": -20.5
+    },
+    {
+     "slot": "upper_right",
+     "type": "horn",
+     "color": "teal",
+     "length": 0.876,
+     "thickness": 0.103,
+     "bend": -0.968,
+     "twist": 23.5
+    },
+    {
+     "slot": "right",
+     "type": "knob",
+     "color": "violet",
+     "length": 0.993,
+     "thickness": 0.103,
+     "bend": -0.997,
+     "twist": 9.2
+    },
+    {
+     "slot": "left",
+     "type": "spiral",
+     "color": "green",
+     "length": 1.082,
+     "thickness": 0.111,
+     "bend": -0.872,
+     "twist": 8.8
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.284,
+     0.195
+    ],
+    [
+     0.139,
+     0.768
+    ]
+   ]
+  },
+  {
+   "id": "C013",
+   "complexity": "complex",
+   "body": {
+    "shape": "cone_trunc",
+    "color": "violet",
+    "sx": 0.908,
+    "sz": 1.085,
+    "depth": 0.876
+   },
+   "parts": [
+    {
+     "slot": "top",
+     "type": "fin",
+     "color": "magenta",
+     "length": 1.111,
+     "thickness": 0.12,
+     "bend": 0.921,
+     "twist": 6.7
+    },
+    {
+     "slot": "left",
+     "type": "hook",
+     "color": "magenta",
+     "length": 0.918,
+     "thickness": 0.105,
+     "bend": -0.855,
+     "twist": 11.5
+    },
+    {
+     "slot": "upper_right",
+     "type": "spike",
+     "color": "magenta",
+     "length": 0.894,
+     "thickness": 0.106,
+     "bend": 0.58,
+     "twist": 20.2
+    },
+    {
+     "slot": "bottom",
+     "type": "loop",
+     "color": "orange",
+     "length": 0.978,
+     "thickness": 0.098,
+     "bend": -0.647,
+     "twist": -18.5
+    },
+    {
+     "slot": "upper_left",
+     "type": "cluster",
+     "color": "yellow",
+     "length": 0.996,
+     "thickness": 0.108,
+     "bend": -0.72,
+     "twist": 5.4
+    }
+   ],
+   "eyes": {
+    "height_frac": 0.66,
+    "spacing": 0.3,
+    "radius": 0.16
+   },
+   "scrambled_eyes": [
+    [
+     -0.294,
+     0.212
+    ],
+    [
+     0.146,
+     0.731
+    ]
+   ]
+  }
+ ]
+}

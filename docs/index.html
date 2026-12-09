@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fribble Stimulus Generator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Fribble Stimulus Generator</h1>
+    <span class="sub">novel 3D objects · social / non-social / scrambled · luminance matched</span>
+    <div class="spacer"></div>
+    <label class="btn">Load settings<input id="load" type="file" accept=".json,application/json" hidden></label>
+    <button id="save" class="btn">Save settings</button>
+    <button id="reset" class="btn ghost">Reset</button>
+  </header>
+
+  <div class="layout">
+    <aside id="settings"></aside>
+
+    <main>
+      <section class="viewer">
+        <div id="preview3d"><canvas id="c3d"></canvas></div>
+        <div class="vside">
+          <div class="vcontrols">
+            <div class="seg">
+              <label><input type="radio" name="pcond" value="nonsocial">Non-social</label>
+              <label><input type="radio" name="pcond" value="social" checked>Social</label>
+              <label><input type="radio" name="pcond" value="scrambled">Scrambled</label>
+            </div>
+            <select id="pview"></select>
+            <button id="resetcam" class="btn ghost small">reset view</button>
+          </div>
+          <pre id="objinfo"></pre>
+          <p class="hint">Drag to rotate the preview. Exported images use the fixed camera and views from section 8.</p>
+        </div>
+      </section>
+
+      <section id="summary">
+        <div id="stats"></div>
+        <div id="messages"></div>
+      </section>
+
+      <section id="thumbs"></section>
+
+      <footer class="actions">
+        <button id="generate" class="btn primary">Generate &amp; download ZIP</button>
+        <button id="cancel" class="btn ghost">Cancel</button>
+        <button id="exportspec" class="btn ghost" title="settings, spec.json and tables only — for the Blender pipeline">Export spec only</button>
+        <div class="prog"><div id="bar"></div></div>
+        <span id="ptext"></span>
+        <span id="download"></span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# rendered stimuli (large; regenerate from specs)
+output/
+__pycache__/
+*.pyc
+.DS_Store
