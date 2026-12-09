@@ -6,7 +6,7 @@ import { FribbleRenderer } from './render.js';
 import { INFO } from './info.js';
 import { defaultSound, assignSounds, renderSounds, synth, activeRMS, toWAV, play, dB, syllable, ONSETS, VOWELS, CODAS, MELODIES, VOWEL_LABEL, ONSET_LABEL, CODA_LABEL } from './sound.js';
 import { defaultAssign, sampleAssignment, assignmentCSV, assignmentSummary, viewsFor } from './assign.js';
-import { over, lumParts, finalize, diffMask, toPNG, toThumb, contactSheet, toCSV, sha256, hexToLinear } from './post.js';
+import { over, lumParts, finalize, diffMask, faceMask, toPNG, toThumb, contactSheet, toCSV, sha256, hexToLinear } from './post.js';
 
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -63,12 +63,26 @@ function loadStored() {
     // the old default of 3 views (0, ±30) becomes the new default of 5 views (0, ±15, ±30)
     const old = [['a_original', 0], ['b_left30', -30], ['c_right30', 30]];
     if (Array.isArray(o.views) && o.views.length === 3 && o.views.every((v, i) => v.name === old[i][0] && v.yaw === old[i][1])) delete o.views;
-    return merge(defaults(), o);
+    // before the on/off switch, the default was per object & view: now every image is matched
+    if (o.luminance && o.luminance.on === undefined && o.luminance.mode === 'per-object-view') o.luminance.mode = 'per-image';
+    return merge(defaults(), lumSwitch(o));
   } catch { return null; }
 }
 
+/** Settings from before the luminance on/off switch: mode "off" becomes the switch. */
+function lumSwitch(o) {
+  if (o.luminance && o.luminance.on === undefined) {
+    o = { ...o, luminance: { ...o.luminance, on: o.luminance.mode !== 'off' } };
+    if (o.luminance.mode === 'off') o.luminance.mode = 'per-image';
+  }
+  return o;
+}
+/** Which luminance matching is used: 'per-image', 'per-object-view' or 'off'. */
+const lumMode = s => (s.luminance.on === false || s.luminance.mode === 'off' ? 'off' : s.luminance.mode);
+
 /** Settings files from version 1 had no body bend/taper and fewer shapes: keep them reproducible. */
 function upgrade(o) {
+  o = lumSwitch(o);
   if ((o.version || 1) >= 2) return o;
   const u = JSON.parse(JSON.stringify(o));
   u.bodies = Object.fromEntries(BODIES.map(b => [b, o.bodies?.[b] ?? 0]));
@@ -199,7 +213,9 @@ function renderSettings() {
       el('div', { class: 'row' },
         field('face', select('face', [['eyes', 'eyes only'], ['eyes-mouth', 'eyes + mouth']], renderSettings), 'details in section 8'),
         field('sounds', el('span', { class: 'checkwrap' }, el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!S.sound.on,
-          onchange: e => { S.sound.on = e.target.checked; changed(); renderSettings(); } }), 'one unique sound per object')), 'details in section 11')),
+          onchange: e => { S.sound.on = e.target.checked; changed(); renderSettings(); } }), 'one unique sound per object')), 'details in section 11'),
+        field('luminance matching', el('span', { class: 'checkwrap' }, el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: S.luminance.on !== false,
+          onchange: e => { S.luminance.on = e.target.checked; changed(); renderSettings(); } }), 'all images equally bright')), 'details in section 10')),
       field('how feature values are drawn', select('sampling', [['balanced', 'balanced — each value used about equally often (respecting weights)'], ['weighted', 'random — independent draws with probability ∝ weight']]))),
 
     el('div', { class: 'divider' }, el('b', {}, 'Fine-tuning (optional)'), el('span', { class: 'hint' }, 'The defaults give very diverse stimuli. Open a section only to change details.')),
@@ -257,7 +273,8 @@ function renderSettings() {
     ),
 
     section('10 · Luminance matching', false,
-      field('mode', select('luminance.mode', [['per-object-view', 'per object & view (keeps Social/Non-social identical outside the eyes)'], ['per-image', 'per image (every image exactly on target)'], ['off', 'off']])),
+      S.luminance.on === false ? el('p', { class: 'hint' }, 'Luminance matching is off: images keep their natural brightness. Switch it on in section 2 (“luminance matching”).') : null,
+      field('mode', select('luminance.mode', [['per-image', 'all images exactly equal (every object, view and version on target)'], ['per-object-view', 'per object & view (Social and Non-social identical outside the face)']])),
       field('target mean relative luminance', el('input', { class: 'txt', value: S.luminance.target,
         onchange: e => { const t = e.target.value.trim(); S.luminance.target = t === 'auto' || t === '' ? 'auto' : parseFloat(t); changed(); } }),
         '“auto” = the dimmest image in the set (nothing is brightened, no clipping). Use one fixed number for all batches of one study.')),
@@ -553,16 +570,18 @@ async function generateAll() {
     return S0.views.map(v => {
       const base = R.renderLayer('base', v.yaw);
       const imgs = { 'Non-social': base };
-      if (needEyes) imgs.Social = over(R.renderLayer('eyes', v.yaw), base);
+      const face = needEyes ? R.renderLayer('eyes', v.yaw) : null;
+      if (needEyes) imgs.Social = over(face, base);
       if (needScr) imgs.Scrambled = over(R.renderLayer('scrambled', v.yaw), base);
-      return { view: v, imgs };
+      return { view: v, imgs, face };
     });
   };
   const tick = () => new Promise(r => setTimeout(r, 0));
 
   try {
     R.setupCamera(S0);
-    const auto = S0.luminance.target === 'auto' && S0.luminance.mode !== 'off';
+    const lmode = lumMode(S0);
+    const auto = S0.luminance.target === 'auto' && lmode !== 'off';
     const total = d.objects.length * (auto ? 2 : 1);
     let step = 0;
     let target = auto ? Infinity : +S0.luminance.target;
@@ -574,7 +593,7 @@ async function generateAll() {
         try {
           for (const { imgs } of renderObject(o)) {
             const lp = conds.map(c => lumParts(imgs[c], bg));
-            if (S0.luminance.mode === 'per-image') lp.forEach(l => { target = Math.min(target, l.obj + l.bg); });
+            if (lmode === 'per-image') lp.forEach(l => { target = Math.min(target, l.obj + l.bg); });
             else {   // per object & view: the factor matches the mean of the conditions with eyes
               const ref = conds.map((c, i) => [c, lp[i]]).filter(([c]) => c !== 'Non-social');
               const use = ref.length ? ref.map(x => x[1]) : lp;
@@ -595,11 +614,11 @@ async function generateAll() {
       let views;
       try { views = renderObject(o); } catch (e) { failed.push(`${o.id}\t${e.message}`); progress(++step / total, `${o.id} failed`); continue; }
       R.current.preview = false;
-      for (const { view, imgs } of views) {
+      for (const { view, imgs, face } of views) {
         const lp = Object.fromEntries(conds.map(c => [c, lumParts(imgs[c], bg)]));
         const k = {};
-        if (S0.luminance.mode === 'off') conds.forEach(c => { k[c] = 1; });
-        else if (S0.luminance.mode === 'per-image') conds.forEach(c => { k[c] = (target - lp[c].bg) / lp[c].obj; });
+        if (lmode === 'off') conds.forEach(c => { k[c] = 1; });
+        else if (lmode === 'per-image') conds.forEach(c => { k[c] = (target - lp[c].bg) / lp[c].obj; });
         else {
           const ref = conds.filter(c => c !== 'Non-social');
           const use = ref.length ? ref : conds;
@@ -613,12 +632,12 @@ async function generateAll() {
           const blob = await toPNG(fin[c].pixels, W, H);
           zip.file(`${c}/${name}`, blob);
           rows.push({ object_id: o.id, group: o.complexity, family: o.family ?? '', view: view.name, view_yaw_offset: view.yaw,
-            condition: c, file: `${c}/${name}`, target_rel_luminance: +target.toFixed(5), ...fin[c].metrics, sha256: await sha256(blob) });
+            condition: c, file: `${c}/${name}`, target_rel_luminance: lmode === 'off' ? '' : +target.toFixed(5), ...fin[c].metrics, sha256: await sha256(blob) });
           if (view === S0.views[0]) (thumbs[o.id] ??= {})[c] = await toThumb(fin[c].pixels, W, H, 160);
         }
         if (fin['Non-social'] && fin.Social) {
           const m = diffMask(fin['Non-social'].pixels, fin.Social.pixels, W, H);
-          zip.file(`Eye masks/${o.id}_${view.name}.png`, await toPNG(m.pixels, W, H));
+          zip.file(`Eye masks/${o.id}_${view.name}.png`, await toPNG(faceMask(face, W, H), W, H));
           rows.filter(r => r.object_id === o.id && r.view === view.name && r.condition === 'Social').forEach(r => { r.pixels_differing_from_nonsocial = m.count; });
         }
       }
@@ -664,7 +683,7 @@ async function generateAll() {
     const lums = rows.map(r => r.mean_rel_luminance);
     const summary = {
       created: new Date().toISOString(), objects: d.objects.length, failed: failed.length, images: rows.length,
-      conditions: conds, views: S0.views, lum_match: S0.luminance.mode, target_rel_luminance: target,
+      conditions: conds, views: S0.views, lum_match: lmode, target_rel_luminance: lmode === 'off' ? null : target,
       mean_rel_luminance_min: Math.min(...lums), mean_rel_luminance_max: Math.max(...lums),
       images_with_clipping: rows.filter(r => r.clipped_pixel_fraction > 0).length,
       images_touching_border: rows.filter(r => r.touches_border).length,
@@ -710,7 +729,7 @@ Seed: ${S0.seed}   Objects: ${sm.objects}   Images: ${sm.images}   Failed object
 
 Folders
   ${sm.conditions.join('/, ')}/   <id>_<view>.png  (${S0.image.width}x${S0.image.height}, background ${S0.image.background})
-  Eye masks/        pixels that differ between Social and Non-social (eyes, and mouth if used)
+  Eye masks/        white = face pixels (eyes, and mouth if used) of the Social image
   Contact sheets/   overviews (first view)
 
 Files
@@ -726,7 +745,7 @@ ${sm.sounds ? `  Sounds/         <id>.wav — one unique sound per object (all i
                   ${sm.sounds.duration_s} s, 44.1 kHz, 16-bit mono, all at ${sm.sounds.loudness_dbfs_rms} dBFS RMS
   sounds.csv      per sound: syllable, onset, vowel, ending, melody, start pitch, loudness, peak, sha256
 ` : ''}
-Luminance: mode "${sm.lum_match}", target mean relative luminance ${sm.target_rel_luminance.toFixed(5)}
+Luminance: ${sm.lum_match === 'off' ? 'not matched (natural brightness)' : sm.lum_match === 'per-image' ? `every image matched to mean relative luminance ${sm.target_rel_luminance.toFixed(5)}` : `matched per object & view, target mean relative luminance ${sm.target_rel_luminance.toFixed(5)}`}
   (range in this set ${sm.mean_rel_luminance_min.toFixed(5)}–${sm.mean_rel_luminance_max.toFixed(5)};
   images with clipping: ${sm.images_with_clipping}; touching the border: ${sm.images_touching_border}).
   Relative luminance is computed from sRGB values; verify the real display with a photometer.

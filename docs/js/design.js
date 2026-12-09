@@ -61,7 +61,7 @@ export function defaultSettings() {
             { name: 'd_left30', yaw: -30 }, { name: 'e_right30', yaw: 30 }],
     camera: { baseYaw: 22, elevation: 12, frameWidth: 6.0 },
     image: { width: 800, height: 600, background: '#000000', targetArea: 0.13, supersample: 2 },
-    luminance: { mode: 'per-object-view', target: 'auto' },  // target: 'auto' or a number
+    luminance: { on: true, mode: 'per-image', target: 'auto' },  // mode: 'per-image' | 'per-object-view'; target: 'auto' or a number
   };
 }
 

@@ -169,13 +169,16 @@ Default: a_original: 0, b_left15: -15, c_right15: 15, d_left30: -30, e_right30: 
   'anti-aliasing': 'Edge smoothing. 2× is recommended; 3× is slower and only slightly smoother; 1× is fastest but edges look jagged.',
 
   // ---- 10 · Luminance matching
-  'mode': `Each object is made slightly brighter or darker (like a camera exposure change; the background stays untouched) so every image has the same mean luminance.
+  'luminance matching': `On (default): every image of the set (all objects, all views, all versions) gets the same mean luminance, which matters for pupillometry. Each object is made slightly brighter or darker, like a camera exposure change; the background stays untouched. Nothing is overexposed.
 
-Per object & view (default): one factor per object and view, shared by its conditions. Social and Non-social stay identical outside the eyes. Social and Scrambled hit the target within about ±0.5%; Non-social images are a few percent darker because they lack the light from the eyes.
+Off: images keep their natural brightness, which differs with body colour, size and shape.
 
-Per image: every image hits the target exactly, but Social and Non-social then also differ very slightly outside the eyes.
+Details (method and target) in section 10.`,
+  'mode': `How the brightness is matched (only when luminance matching is switched on in section 2).
 
-Off: no matching.`,
+All images exactly equal (default): every image (every object, view and version) hits the target exactly. Because the face adds a little light, the Social image of an object is made a few percent darker than its Non-social image, so they differ very slightly outside the face too.
+
+Per object & view: one brightness factor per object and view, shared by its versions. Social and Non-social then stay identical outside the face. Social and Scrambled hit the target within about ±0.5%; Non-social images are a few percent darker, because they lack the light from the face.`,
   'target mean relative luminance': `Auto (default): the target is set by the dimmest image of the set, so images are only ever darkened and nothing is overexposed.
 
 A number (e.g. 0.0213): use a fixed target. If you make several batches for one study, use the same fixed number for all of them: make the first batch with "auto", read target_rel_luminance in its summary.json, and enter that number for the later batches.

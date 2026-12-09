@@ -86,6 +86,16 @@ export function diffMask(a, b, W, H) {
   return { pixels: px, count: n };
 }
 
+/** White where the face layer (eyes, mouth) covers the image, including partly covered edge pixels. */
+export function faceMask(layer, W, H) {
+  const px = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < layer.length; i += 4) {
+    const v = layer[i + 3] > 0.5 / 255 ? 255 : 0;
+    px[i] = v; px[i + 1] = v; px[i + 2] = v; px[i + 3] = 255;
+  }
+  return px;
+}
+
 function canvas(W, H) {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(W, H);
   const c = document.createElement('canvas'); c.width = W; c.height = H; return c;

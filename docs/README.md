@@ -48,7 +48,7 @@ exactly the same stimulus set.
 | Item | Content |
 |---|---|
 | `Non-social/`, `Social/`, `Scrambled/` | `<id>_<view>.png` |
-| `Eye masks/` | pixels that differ between Social and Non-social (eyes, and mouth if used). They are identical everywhere else. |
+| `Eye masks/` | the face pixels (eyes, and mouth if used): the pixels that differ between Social and Non-social when matching *per object & view* |
 | `Sounds/`, `sounds.csv` | with sounds on: `<id>.wav` per object (equal duration and loudness) and a table describing each sound |
 | `Contact sheets/` | overview images |
 | `settings.json` | the exact settings (load to reproduce) |
@@ -70,11 +70,13 @@ number of part types the two objects do not share.
    exposure change and leaves the background untouched. This brings each image's
    mean relative luminance to one target value.
 
-The default mode uses one factor per object and view for all conditions. That
-keeps Social and Non-social pixel-identical outside the eyes, and Social and
-Scrambled land within about ±0.5% of the target. Non-social images come out a
-few percent darker, by the light the eyes add. Choose *per image* if every
-image must match exactly.
+Matching is switched on or off in section 2 (on by default). By default every
+image (all objects, views and versions) is matched exactly to one target, so
+the Social image of an object is a few percent darker than its Non-social image,
+which makes up for the light the face adds. Alternatively, *per object & view*
+(section 10) uses one factor per object and view for all versions. That keeps
+Social and Non-social pixel-identical outside the face, but Non-social images
+come out a few percent darker than the target.
 
 For all batches of one study, set the same fixed target value. Check the real
 display with a photometer.

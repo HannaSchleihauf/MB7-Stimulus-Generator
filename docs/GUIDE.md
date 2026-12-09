@@ -189,6 +189,11 @@ same properties.
 Scrambled versions; details in section 8. Switching the mouth on or off does
 not change the objects themselves.
 
+**luminance matching** [on]: *all images equally bright*. Every image of the
+set (all objects, views and versions) gets the same mean luminance, which
+matters for pupillometry. Untick to keep the natural brightness of each image.
+Details in section 10.
+
 **sounds** [off]: tick *one unique sound per object* to also create a sound for
 every object. Details in section 11. Switching sounds on or off does not change
 the objects.
@@ -337,9 +342,11 @@ value* 0 for body bend and taper if you want straight bodies.
   turned sideways. These positions differ randomly between objects. This
   condition controls for the low-level features and the light the face adds.
 
-Social and Non-social images of the same object are **identical except for the
-face pixels** (eyes and mouth). The same is true for Scrambled versus
-Non-social.
+Social and Non-social images of the same object show **exactly the same
+object, except for the face** (eyes and mouth). With luminance matching *all
+images exactly equal* (the default, section 10), the Social image is also a few
+percent darker overall, to make up for the light the face adds. With *per object
+& view*, the two images are pixel-identical outside the face.
 
 | Setting | Meaning | Default |
 |---|---|---|
@@ -381,18 +388,19 @@ eyes, or the whole face moves up or down on the body until it fits.
 
 For pupillometry, every image should have the same mean luminance. The app
 achieves this by making each object slightly brighter or darker, like a camera
-exposure change; the background stays untouched.
+exposure change; the background stays untouched. Matching is switched on and
+off in section 2 (*luminance matching*, on by default).
 
 **mode**
 
-* **per object & view** [default]: one brightness factor per object and view,
-  shared by all its conditions. Social and Non-social then stay identical
-  outside the eyes. Social and Scrambled hit the target within about ±0.5%.
-  Non-social images are a few percent darker, because they lack the light the
-  eyes add.
-* **per image**: every image hits the target exactly, but Social and
-  Non-social then also differ very slightly outside the eyes.
-* **off**: no matching.
+* **all images exactly equal** [default]: every image (every object, view and
+  version) hits the target exactly. Because the face adds a little light, the
+  Social image of an object is made a few percent darker than its Non-social
+  image, so the two also differ very slightly outside the face.
+* **per object & view**: one brightness factor per object and view, shared by
+  all its versions. Social and Non-social then stay identical outside the face.
+  Social and Scrambled hit the target within about ±0.5%; Non-social images are
+  a few percent darker, because they lack the light the face adds.
 
 **target mean relative luminance**
 
@@ -461,7 +469,7 @@ check it with a sound level meter at the infant's position.
 | Item | Content |
 |---|---|
 | `Non-social/`, `Social/`, `Scrambled/` | The stimuli: `<object ID>_<view>.png`. Files with the same name in different folders are counterparts. |
-| `Eye masks/` | White = pixels that differ between the Social and Non-social image (the eyes, and the mouth if used). |
+| `Eye masks/` | White = the face pixels of the Social image (the eyes, and the mouth if used). |
 | `Contact sheets/` | Overview images of all objects in the first view, one sheet per group. |
 | `settings.json` | The exact settings. Load it in the app to reproduce the set. |
 | `spec.json` | All features of every object (machine-readable; also used by the Blender pipeline). |
@@ -488,7 +496,7 @@ check it with a sound level meter at the infant's position.
 | `clipped_pixel_fraction` | Fraction of overexposed pixels (should be 0). |
 | `touches_border` | Whether the object touches the image edge (should be false). |
 | `bbox` | Bounding box of the object in pixels (left, top, right, bottom). |
-| `pixels_differing_from_nonsocial` | Number of pixels that differ from the Non-social counterpart (Social rows only). |
+| `pixels_differing_from_nonsocial` | Number of pixels that differ from the Non-social counterpart (Social rows only). With *per object & view* matching these are only the face pixels; with *all images exactly equal* the whole object differs slightly in brightness. |
 | `sha256` | Fingerprint of the file, to check that files have not changed. |
 
 ---
