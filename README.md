@@ -9,7 +9,7 @@ This repository has two parts:
 | Part | Where | Use it for |
 |---|---|---|
 | **Web app** | [`docs/`](docs/), live at <https://hannaschleihauf.github.io/MB7-Stimulus-Generator/> | Choosing settings, previewing, and downloading stimulus sets in the browser. No installation needed. |
-| **Blender pipeline** | this folder (`design.py`, `render_blender.py`, `postprocess.py`) | Rendering in Blender instead. It reads the same `spec.json` files the web app exports. |
+| **Blender pipeline** | this folder (`design.py`, `render_blender.py`, `postprocess.py`) | The original prototype, rendering in Blender. It reads `spec.json` files from the web app, but does not support the newer body shapes or body bend and taper. |
 
 The rest of this README describes the Blender pipeline. The web app is described
 in [`docs/README.md`](docs/README.md), and every setting is explained in the

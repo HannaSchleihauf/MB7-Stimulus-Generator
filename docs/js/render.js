@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { bodyGeometry, partGeometry, oriented, ellipsoid, V } from './geometry.js';
+import { bodyGeometry, partGeometry, oriented, ellipsoid, refine, deformBody, V } from './geometry.js';
 import { SLOTS } from './design.js';
 
 const BODY_SIZE = 2.0;
-const LIGHT = 0.7;                       // overall light level: keeps the brightest surfaces below white
+const LIGHT = 0.62;                      // overall light level: keeps the brightest surfaces below white
 const KEY_DIR = [-0.55, -0.75, 0.75];   // towards the key light, Blender convention (upper-left-front)
 const FILL_DIR = [0.8, -0.5, 0.1];
 const toThree = ([x, y, z]) => new THREE.Vector3(x, z, -y);   // Blender -> three.js axes
@@ -129,6 +129,9 @@ export class FribbleRenderer {
     const c = mn.map((x, i) => (x + mx[i]) / 2);
     const k = [s * b.sx, s * b.depth, s * b.sz];
     for (const g of bg.parts) g.v = g.v.map(p => p.map((x, i) => (x - c[i]) * k[i]));
+    if (Math.abs(b.bend || 0) > 0.01 || Math.abs(b.taper || 0) > 0.01) {
+      bg.parts = bg.parts.map(g => deformBody(refine(g, 0.3), b.bend || 0, b.taper || 0));
+    }
     const body = new THREE.Mesh(toGeometry(bg.parts, bg.crease), this.colorMat(palette[b.color]));
     body.name = 'body';
     solid.add(body);
@@ -162,6 +165,8 @@ export class FribbleRenderer {
     if (S.image.targetArea > 0) {
       const area = this.silhouetteArea(S);
       scale = Math.sqrt(S.image.targetArea / Math.max(area, 1e-4));
+      // very long objects: shrink so that they stay inside 92% of the frame
+      if (this.lastExtent > 0) scale = Math.min(scale, 0.92 / this.lastExtent);
       solid.scale.setScalar(scale);
       solid.position.copy(centre).multiplyScalar(-scale);
     }
@@ -220,14 +225,22 @@ export class FribbleRenderer {
   /** Mean fraction of the image covered by the object over all views (eyes not yet built). */
   silhouetteArea(S) {
     const w = 200, h = Math.round(200 * S.image.height / S.image.width);   // fixed, so previews and exports agree
+    let ext = 0;
     const areas = S.views.map(v => {
       this.setYaw(v.yaw);
       const px = this.renderRaw(w, h, 0, THREE.UnsignedByteType);
       let n = 0;
-      for (let i = 3; i < px.length; i += 4) if (px[i] > 127) n++;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (px[(y * w + x) * 4 + 3] > 127) {
+          n++;
+          // reach from the image centre, as a fraction of half the width / height
+          ext = Math.max(ext, Math.abs(x + 0.5 - w / 2) / (w / 2), Math.abs(y + 0.5 - h / 2) / (h / 2));
+        }
+      }
       return n / (w * h);
     });
     this.yaw.rotation.y = 0;
+    this.lastExtent = ext;
     return areas.reduce((a, b) => a + b, 0) / areas.length;
   }
 

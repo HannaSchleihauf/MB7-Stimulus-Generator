@@ -39,11 +39,31 @@ export function lathe(profile, segs, rot = 0) {
   return { v, f };
 }
 
+/** Ear-clipping triangulation of a counter-clockwise polygon [[x, z], ...] (may be concave). */
+export function triangulate(pts) {
+  const idx = pts.map((_, i) => i), tris = [];
+  const cr = (a, b, c) => (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[c][0] - pts[a][0]) * (pts[b][1] - pts[a][1]);
+  const inside = (p, a, b, c) => cr(a, b, p) > 1e-12 && cr(b, c, p) > 1e-12 && cr(c, a, p) > 1e-12;
+  for (let guard = 0; idx.length > 3 && guard < 10000; guard++) {
+    let cut = false;
+    for (let i = 0; i < idx.length; i++) {
+      const a = idx[(i + idx.length - 1) % idx.length], b = idx[i], c = idx[(i + 1) % idx.length];
+      if (cr(a, b, c) <= 1e-12) continue;                         // reflex corner
+      if (idx.some(q => q !== a && q !== b && q !== c && inside(q, a, b, c))) continue;
+      tris.push([a, b, c]); idx.splice(i, 1); cut = true; break;
+    }
+    if (!cut) break;
+  }
+  if (idx.length === 3) tris.push(idx.slice());
+  return tris;
+}
+
 /** Extrude a counter-clockwise outline [[x, z], ...] along y (front face at -depth/2). */
 export function prism(outline, depth) {
   const n = outline.length;
   const v = outline.map(([x, z]) => [x, -depth / 2, z]).concat(outline.map(([x, z]) => [x, depth / 2, z]));
-  const f = [[...Array(n).keys()], [...Array(n).keys()].map(i => 2 * n - 1 - i)];
+  const tri = triangulate(outline);
+  const f = [...tri, ...tri.map(([a, b, c]) => [n + c, n + b, n + a])];
   for (let i = 0; i < n; i++) f.push([i, n + i, n + (i + 1) % n, (i + 1) % n]);
   return { v, f };
 }
@@ -105,6 +125,52 @@ export function icosphere() {
   return { v, f };
 }
 
+/** Split edges longer than maxEdge (crack-free: the decision is made per edge),
+ *  so that bending and tapering give smooth curves. */
+export function refine(g, maxEdge) {
+  const v = g.v.map(p => p.slice());
+  let tris = [];
+  for (const f of g.f) for (let k = 1; k < f.length - 1; k++) tris.push([f[0], f[k], f[k + 1]]);
+  const long = (a, b) => len(sub(v[a], v[b])) > maxEdge;
+  for (let pass = 0; pass < 6; pass++) {
+    const cache = new Map();
+    const mid = (a, b) => {
+      const k = a < b ? a * 1e7 + b : b * 1e7 + a;
+      if (!cache.has(k)) { cache.set(k, v.length); v.push(mul(add(v[a], v[b]), 0.5)); }
+      return cache.get(k);
+    };
+    let any = false;
+    const nt = [];
+    for (const [a, b, c] of tris) {
+      const L = [long(a, b), long(b, c), long(c, a)], n = L.filter(Boolean).length;
+      if (!n) { nt.push([a, b, c]); continue; }
+      any = true;
+      if (n === 3) { const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); nt.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); continue; }
+      // rotate so that the first long edge is (x, y)
+      let [x, y, z] = [a, b, c], LL = L;
+      while (!LL[0] || (n === 2 && !LL[1])) { [x, y, z] = [y, z, x]; LL = [LL[1], LL[2], LL[0]]; }
+      if (n === 1) { const m = mid(x, y); nt.push([x, m, z], [m, y, z]); }
+      else { const m1 = mid(x, y), m2 = mid(y, z); nt.push([m1, y, m2], [x, m1, m2], [x, m2, z]); }
+    }
+    tris = nt;
+    if (!any) break;
+  }
+  return { v, f: tris };
+}
+
+/** Bend (banana-like curve sideways) and taper (narrower top or bottom) a body
+ *  that is centred at the origin. bend, taper: about -1..1. */
+export function deformBody(g, bend, taper) {
+  const zs = g.v.map(p => p[2]), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const zc = (z0 + z1) / 2, hh = Math.max(1e-6, (z1 - z0) / 2);
+  g.v = g.v.map(([x, y, z]) => {
+    const t = (z - zc) / hh;                       // -1 bottom … 1 top
+    const k = 1 - taper * t * 0.6;
+    return [x * k + bend * 0.55 * hh * t * t, y * k, z];
+  });
+  return g;
+}
+
 export function arcPoints(length, bend, n = 12) {
   if (Math.abs(bend) < 1e-3) return [...Array(n).keys()].map(i => [0, 0, length * i / (n - 1)]);
   const ang = bend * Math.PI / 2, R = length / Math.abs(ang), s = Math.sign(bend), pts = [];
@@ -163,6 +229,37 @@ export function bodyGeometry(shape) {
       const end = angs.slice().reverse().map(a => add(cen[15], mul(d1, rad * Math.sin(a))));
       const rs = [rad * Math.cos(P / 2 * 0.98), rad * Math.cos(P / 3), rad * Math.cos(P / 6)];
       return { parts: [tube(start.concat(cen, end), rs.concat(cen.map(() => rad), rs.slice().reverse()), 20)], crease: 60 };
+    }
+    case 'capsule': {
+      const prof = [];
+      for (let j = 0; j <= 8; j++) { const t = P / 2 * j / 8; prof.push([0.5 * Math.sin(t), -0.5 - 0.5 * Math.cos(t)]); }
+      for (let j = 8; j >= 0; j--) { const t = P / 2 * j / 8; prof.push([0.5 * Math.sin(t), 0.5 + 0.5 * Math.cos(t)]); }
+      return { parts: [lathe(prof, 28)], crease: 60 };
+    }
+    case 'star': {
+      const out = [];
+      for (let k = 0; k < 10; k++) { const a = P / 2 + k * P / 5, r = k % 2 ? 0.48 : 1; out.push([r * Math.cos(a), r * Math.sin(a)]); }
+      return { parts: [prism(out, 0.7)], crease: 35 };
+    }
+    case 'crescent': {
+      const out = [];
+      for (let k = 0; k <= 16; k++) { const a = (60 + 240 * k / 16) * P / 180; out.push([Math.cos(a), Math.sin(a)]); }
+      const cx = 0.45, ri = Math.hypot(0.5 - cx, Math.sin(P / 3)), a0 = Math.atan2(-Math.sin(P / 3), 0.5 - cx);
+      for (let k = 1; k < 16; k++) { const a = a0 - (2 * P + 2 * a0) * k / 16; out.push([cx + ri * Math.cos(a), ri * Math.sin(a)]); }
+      return { parts: [prism(out, 0.8)], crease: 35 };
+    }
+    case 'lblock': return { parts: [prism([[-0.8, -1], [0.9, -1], [0.9, -0.3], [-0.1, -0.3], [-0.1, 1], [-0.8, 1]], 1.0)], crease: 35 };
+    case 'diamond': return { parts: [lathe([[0, -1.1], [0.85, 0], [0, 1.1]], 4, P / 4)], crease: 35 };
+    case 'hourglass': return { parts: [lathe([[0, -1], [0.8, -1], [0.75, -0.7], [0.45, -0.2], [0.38, 0], [0.45, 0.2], [0.75, 0.7], [0.8, 1], [0, 1]], 32)], crease: 50 };
+    case 'spindle': return { parts: [lathe([[0, -1.1], [0.3, -0.8], [0.55, -0.4], [0.62, 0], [0.55, 0.4], [0.3, 0.8], [0, 1.1]], 32)], crease: 60 };
+    case 'blob': {
+      const g = refine(icosphere(), 0.3);
+      g.v = g.v.map(p => {
+        const [x, y, z] = norm(p);
+        const r = 1 + 0.16 * Math.sin(3 * x + 1) * Math.sin(2 * y + 0.5) + 0.14 * Math.cos(4 * z + 0.7) + 0.08 * Math.sin(5 * x * z);
+        return [x * r, y * r * 0.85, z * r];
+      });
+      return { parts: [g], crease: 80 };
     }
   }
   throw new Error('unknown body ' + shape);

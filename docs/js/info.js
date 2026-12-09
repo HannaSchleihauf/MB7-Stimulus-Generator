@@ -3,7 +3,7 @@
 // Paragraphs are separated by blank lines. Keep in step with GUIDE.md.
 
 export const INFO = {
-  // ---- 1 · How many stimuli
+  // ---- 2 · How many stimuli
   'design': `Unique objects (pool): one or more groups of different objects. Use this for most studies.
 
 Similarity families: prototypes plus variants that differ from their prototype in an exact number of features. Use this when you need graded similarity.`,
@@ -12,7 +12,7 @@ Similarity families: prototypes plus variants that differ from their prototype i
 Change it (or press 🎲) to get a new set with the same properties. Default: 1.`,
   'group': 'Name of the group. Used in the tables (features.csv, metrics.csv) and for the contact sheets.',
   'ID prefix': 'Letters at the start of each object ID, e.g. S gives S001, S002, …',
-  'number': 'How many different objects this group contains. Default: 20.',
+  'number': 'How many different objects this group contains. Default: 100 simple + 100 complex = 200 stimuli.',
   'parts': `Number of parts attached to each body. This is what makes an object simple or complex.
 
 The parts on one object are always of different types. Defaults: simple 2, complex 5.`,
@@ -34,18 +34,18 @@ IDs show the design: F03_d2_1 = family 3, 2 features changed, first variant. Eve
   'features that may change': `Which features variants are allowed to change. Each part type counts as one feature (a 5-part object has 5 part-type features).
 
 A level cannot be higher than the number of features allowed to change.`,
-  'how feature values are drawn': `Balanced (default): each allowed value is used about equally often within each group, in proportion to its weight. With 13 body shapes and a group of 26 objects, every shape appears twice. Best for counterbalancing.
+  'how feature values are drawn': `Balanced (default): each allowed value is used about equally often within each group, in proportion to its weight. With 21 body shapes and a group of 42 objects, every shape appears twice. Best for counterbalancing.
 
 Random: each object draws independently, with probability proportional to the weights, so frequencies vary by chance.`,
 
-  // ---- weights (sections 2–5)
+  // ---- weights (sections 3–6)
   'weights': `Tick to allow an item, untick to exclude it.
 
 The number is its relative weight: an item with weight 2 is used twice as often as one with weight 1; 0 excludes it.
 
 Tick only one item to keep that feature constant across all objects.`,
 
-  // ---- 2 · Body shapes
+  // ---- 3 · Body shapes
   'body:box': 'Rectangular block with a flat front.',
   'body:hexprism': 'Upright six-sided column with a flat front.',
   'body:pentaprism': 'Block with a pointed roof (house shape).',
@@ -59,8 +59,16 @@ Tick only one item to keep that feature constant across all objects.`,
   'body:dome': 'Rounded dome on a short straight base.',
   'body:torus': 'Thick ring lying flat (doughnut shape).',
   'body:bean': 'Thick curved arch (bean or banana shape).',
+  'body:capsule': 'Pill shape: a cylinder with rounded ends.',
+  'body:star': 'Thick five-pointed star with a flat front.',
+  'body:crescent': 'Thick crescent moon (C shape) with a flat front.',
+  'body:lblock': 'L-shaped block (like a boot).',
+  'body:diamond': 'Double pyramid (octahedron), pointed at top and bottom.',
+  'body:hourglass': 'Round, wide at top and bottom with a narrow waist.',
+  'body:spindle': 'Round and pointed at both ends (lemon or spindle shape).',
+  'body:blob': 'Irregular lumpy ball.',
 
-  // ---- 3 · Part types
+  // ---- 4 · Part types
   'part:horn': 'Curved tube that tapers to a point. Its curvature is set by "Part bend".',
   'part:peg': 'Short cylinder with a wider cap (stepped).',
   'part:knob': 'Thin stalk ending in a ball.',
@@ -75,7 +83,7 @@ Tick only one item to keep that feature constant across all objects.`,
   'part:cluster': 'Stalk ending in a bunch of small balls.',
   'part:disc': 'Stalk ending in a flat round cap (mushroom shape).',
 
-  // ---- 4 · Attachment positions
+  // ---- 5 · Attachment positions
   'slot:top': 'On top of the body, pointing up.',
   'slot:upper_left': 'Upper left side, pointing up and to the left.',
   'slot:upper_right': 'Upper right side, pointing up and to the right.',
@@ -85,8 +93,8 @@ Tick only one item to keep that feature constant across all objects.`,
   'slot:lower_right': 'Lower right side, pointing down and to the right.',
   'slot:bottom': 'Underneath the body, pointing down. Parts here can look like legs.',
 
-  // ---- 5 · Colours
-  'number of colours': 'How many hues the palette has, evenly spaced around the colour wheel. Default: 10.',
+  // ---- 6 · Colours
+  'number of colours': 'How many hues the palette has, evenly spaced around the colour wheel. Default: 12.',
   'lightness (OKLab L)': `Perceptual lightness of every colour (0 = black, 1 = white). All colours share the same lightness and differ only in hue, so colour choice hardly changes luminance, which matters for pupillometry.
 
 Default: 0.70.`,
@@ -103,21 +111,29 @@ Same as the body: monochrome objects.
 
 Any colour: parts may also have the body colour.`,
 
-  // ---- 6 · Proportions and part shape
+  // ---- 7 · Proportions and part shape
   'distribution': `Fixed value: always the same value, so the feature is held constant.
 
 Uniform: any value between min and max is equally likely.
 
 Normal (truncated): values cluster around the mean, with spread sd; values outside min–max are redrawn.`,
-  'Body width': 'Stretches the body sideways (1 = unchanged). This changes proportions, not overall size: every object is later scaled to the same image area (section 8). Default: uniform 0.88–1.12.',
-  'Body height': 'Stretches the body vertically (1 = unchanged). Default: uniform 0.88–1.12.',
-  'Body depth': 'Thickness of the body front-to-back (1 = unchanged). Default: uniform 0.85–1.10.',
-  'Part length': 'Length of each part; 1 is about half the body height. Default: uniform 0.80–1.15.',
-  'Part thickness': 'Radius of tube-like parts, in body units (the body is about 2 units tall). Default: uniform 0.09–0.12.',
-  'Part bend': 'How strongly horns curve, hooks and zigzags turn, and fins lean. The direction (left or right) is random. Default: uniform 0.4–1.0.',
-  'Part twist': 'Rotation of a part around its own axis, in degrees. At 0 the parts bend within the picture plane, where the bend is most visible. Default: uniform −25 to 25.',
+  'Body width': `Stretches the body sideways (1 = unchanged). Together with body height this makes some bodies long and flat, others tall and thin.
 
-  // ---- 7 · Eyes and conditions
+This changes proportions, not overall size: every object is later scaled to the same image area (section 9). Default: uniform 0.6–1.6.`,
+  'Body height': 'Stretches the body vertically (1 = unchanged). Default: uniform 0.6–1.6.',
+  'Body depth': 'Thickness of the body front-to-back (1 = unchanged). Default: uniform 0.7–1.2.',
+  'Body bend': `Curves the whole body sideways like a banana. 0 = straight; larger values (positive or negative) bend more, to the right or the left.
+
+Default: uniform −0.8 to 0.8, so most bodies are bent a little and some a lot. Use "fixed value" 0 for straight bodies.`,
+  'Body taper': `Makes the body narrower towards the top (positive values) or towards the bottom (negative values). 0 = no taper.
+
+Default: uniform −0.5 to 0.5.`,
+  'Part length': 'Length of each part; 1 is about half the body height. Default: uniform 0.7–1.4.',
+  'Part thickness': 'Radius of tube-like parts, in body units (the body is about 2 units tall). Default: uniform 0.08–0.13.',
+  'Part bend': 'How strongly horns curve, hooks and zigzags turn, and fins lean. The direction (left or right) is random. Default: uniform 0.2–1.0.',
+  'Part twist': 'Rotation of a part around its own axis, in degrees. At 0 the parts bend within the picture plane, where the bend is most visible. Default: uniform −30 to 30.',
+
+  // ---- 8 · Eyes and conditions
   'Non-social': 'Export the object without eyes.',
   'Social (eyes)': 'Export the object with two eyes side by side on the front (face-like arrangement). Apart from the eyes, the image is identical to the Non-social image.',
   'Scrambled (same eyes, non-face placement)': `Export the object with the same two eye elements (same size, colour and shading), placed so they do not form a face: one low on one side, one high on the other. The positions differ randomly between objects.
@@ -129,7 +145,7 @@ This controls for the low-level features and the light the eyes add.`,
 
 If the spot is not on a visible, front-facing part of the body, the eye moves to the nearest suitable spot.`,
 
-  // ---- 8 · Views, camera and image
+  // ---- 9 · Views, camera and image
   'views (name: degrees)': `The viewpoints to export, written "name: degrees" and separated by commas. Degrees are the rotation relative to the original view (negative = turned left). The name is used in the file names.
 
 Default: a_original: 0, b_left30: -30, c_right30: 30.`,
@@ -139,10 +155,10 @@ Default: a_original: 0, b_left30: -30, c_right30: 30.`,
   'width px': 'Image width in pixels. Default: 800.',
   'height px': 'Image height in pixels. Default: 600.',
   'background': 'Background colour of the images. Use the background of your experiment screen, because it enters the luminance calculation. Default: black.',
-  'object size': 'Fraction of the image the object covers, averaged over the views. Every object is scaled to this, so all objects look equally large. 0 switches size normalisation off. Default: 0.13.',
+  'object size': 'Fraction of the image the object covers, averaged over the views. Every object is scaled to this, so all objects look equally large. Very long objects are made a little smaller if needed so they never touch the image edge. 0 switches size normalisation off. Default: 0.13.',
   'anti-aliasing': 'Edge smoothing. 2× is recommended; 3× is slower and only slightly smoother; 1× is fastest but edges look jagged.',
 
-  // ---- 9 · Luminance matching
+  // ---- 10 · Luminance matching
   'mode': `Each object is made slightly brighter or darker (like a camera exposure change; the background stays untouched) so every image has the same mean luminance.
 
 Per object & view (default): one factor per object and view, shared by its conditions. Social and Non-social stay identical outside the eyes. Social and Scrambled hit the target within about ±0.5%; Non-social images are a few percent darker because they lack the light from the eyes.
@@ -167,7 +183,7 @@ Yellow boxes are warnings (the set was made, but a constraint could not be fully
 
 With luminance target "auto", everything is rendered twice: once to measure luminance, once to save. 200 objects take about 1–3 minutes. Keep this tab open and visible while it runs.`,
   'exportspec': 'Downloads only the settings and the feature tables (spec.json, features.csv, distances.csv), without images. Useful for planning, or for rendering with the Blender pipeline in the repository.',
-  // ---- 10 · Condition sets
+  // ---- 1 · Condition sets
   'c:condition': 'Name of the condition (e.g. Uncertainty). Used in the assignment table. Names must be different.',
   'c:type': `Box: a set of objects that are shown together (e.g. the Uncertainty or Ambiguity box). The "Rules within each box" apply to it, and boxes are balanced against the pool.
 
@@ -175,15 +191,15 @@ Familiar: the object(s) shown repeatedly. Can be required to be clearly differen
 
 Novelty: unique objects shown once each. Takes all remaining objects (tick "rest") or a fixed number, and can be put in an order that follows the novelty rules.`,
   'c:objects': 'How many objects this condition gets. For a novelty condition, tick "rest" to give it every object not used by the other conditions.',
-  'c:views': 'Which of the views (section 8) are listed for this condition in the assignment: all views (e.g. the familiar object from different angles), only the first view, or one specific view.',
+  'c:views': 'Which of the views (section 9) are listed for this condition in the assignment: all views (e.g. the familiar object from different angles), only the first view, or one specific view.',
   'assignment': `Same for all participants: one draw, used for everybody.
 
 New draw for each participant: every participant gets their own assignment. Objects that have been in a condition least often are preferred, so across participants each object serves in each condition about equally often and stimulus effects average out.`,
   'participants': 'How many participant assignments to draw (participant 1, 2, …). Use the drop-down in the results panel to look at each one.',
-  'assignment seed': 'A number that fixes the draw. The same pool, settings and assignment seed always give the same assignment. 🎲 or "Draw again" picks a new one. Independent of the random seed of the stimuli (section 1).',
+  'assignment seed': 'A number that fixes the draw. The same pool, settings and assignment seed always give the same assignment. 🎲 or "Draw again" picks a new one. Independent of the random seed of the stimuli (section 2).',
   'rules within a box': 'Rules that every pair of objects in the same box must follow, so that the objects in a box are easy to tell apart. Switch each rule on or off. If the rules cannot all be met, an error explains what to relax.',
-  'box:colour': 'No two objects in the same box have the same body colour. With 10 colours, a box can hold at most 10 objects under this rule.',
-  'box:shape': 'No two objects in the same box have the same body shape (13 shapes available).',
+  'box:colour': 'No two objects in the same box have the same body colour. With 12 colours (default), a box can hold at most 12 objects under this rule.',
+  'box:shape': 'No two objects in the same box have the same body shape (21 shapes available).',
   'box:dist': 'Any two objects in the same box differ in at least this many features (body shape + body colour + part types not shared). Default: 3.',
   'box:parts': 'No two objects in the same box share any part type (e.g. not both have a horn). Strict: with many parts per object it can be impossible.',
   'balance': `Makes every box resemble the whole pool, and therefore each other, in its mix of body shapes, body colours and complexity (simple/complex), and gives the boxes a similar average similarity between their objects.
@@ -196,7 +212,7 @@ This prevents, for example, the Uncertainty box getting mostly complex objects b
   'familiar': 'Settings for the familiar object(s). Their views are chosen in the "views" column of the table above (default: all views).',
   'fam:dist': 'The familiar object differs from every box object in at least this many features. If no object qualifies, the most different one is used and a warning appears.',
   'zip': 'Adds a "Condition sets" folder to the ZIP with assignment.csv (one row per participant, condition, object and view, with the image file name) and checks.json (rules used and rule checks).',
-  'condsets': `The conditions drawn with the rules from section 10, one row per condition. Green = all rules met; red = rule violations or order breaks.
+  'condsets': `The conditions drawn with the rules from section 1, one row per condition. Green = all rules met; red = rule violations or order breaks.
 
 "Mean distance" is the average feature distance between the objects of that condition (higher = more different). Click a thumbnail to inspect the object. "Draw again" makes a new draw; "Download assignment" saves it as a CSV.`,
 };

@@ -206,8 +206,8 @@ export function sampleAssignment(objects, A) {
   if (conds.filter(c => c.rest).length > 1) errors.push('Only one condition can take “all remaining” objects.');
   const nColors = new Set(objects.map(o => o.body.color)).size, nShapes = new Set(objects.map(o => o.body.shape)).size;
   for (const c of conds.filter(c => c.role === 'box')) {
-    if (A.box.diffBodyColor && c.count > nColors) errors.push(`${c.name} needs ${c.count} objects with different body colours, but the pool has only ${nColors} body colours. Use a smaller box, more colours (section 5), or switch off “different body colours”.`);
-    if (A.box.diffBodyShape && c.count > nShapes) errors.push(`${c.name} needs ${c.count} objects with different body shapes, but the pool has only ${nShapes} body shapes. Use a smaller box, more shapes (section 2), or switch off “different body shapes”.`);
+    if (A.box.diffBodyColor && c.count > nColors) errors.push(`${c.name} needs ${c.count} objects with different body colours, but the pool has only ${nColors} body colours. Use a smaller box, more colours (section 6), or switch off “different body colours”.`);
+    if (A.box.diffBodyShape && c.count > nShapes) errors.push(`${c.name} needs ${c.count} objects with different body shapes, but the pool has only ${nShapes} body shapes. Use a smaller box, more shapes (section 3), or switch off “different body shapes”.`);
   }
   if (errors.length) return { errors };
 

@@ -54,7 +54,25 @@ let R = null;
 let busy = false, cancelled = false, thumbJob = 0, thumbing = false;
 
 function loadStored() {
-  try { const t = localStorage.getItem('fribble-settings'); return t ? merge(defaults(), JSON.parse(t)) : null; } catch { return null; }
+  try {
+    const t = localStorage.getItem('fribble-settings');
+    if (!t) return null;
+    const o = JSON.parse(t);
+    return (o.version || 1) < 2 ? null : merge(defaults(), o);   // older browser settings: start from the new defaults
+  } catch { return null; }
+}
+
+/** Settings files from version 1 had no body bend/taper and fewer shapes: keep them reproducible. */
+function upgrade(o) {
+  if ((o.version || 1) >= 2) return o;
+  const u = JSON.parse(JSON.stringify(o));
+  u.bodies = Object.fromEntries(BODIES.map(b => [b, o.bodies?.[b] ?? 0]));
+  u.continuous = { ...(o.continuous || {}),
+    bodyBend: { dist: 'fixed', value: 0, min: -0.8, max: 0.8, mean: 0, sd: 0.4 },
+    bodyTaper: { dist: 'fixed', value: 0, min: -0.5, max: 0.5, mean: 0, sd: 0.25 } };
+  u.palette = { n: 10, ...(o.palette || {}) };
+  u.version = 2;
+  return u;
 }
 function store() { try { localStorage.setItem('fribble-settings', JSON.stringify(S)); } catch { /* ignore */ } }
 function merge(base, over) {
@@ -158,7 +176,9 @@ function renderSettings() {
       check('families.mutable.bodyShape', 'body shape', null, ''), check('families.mutable.bodyColor', 'body colour', null, ''), check('families.mutable.partType', 'part types', null, '')));
 
   root.append(
-    section('1 · How many stimuli', true,
+    conditionSection(),
+
+    section('2 · How many stimuli', true,
       el('div', { class: 'row' },
         field('design', select('mode', [['pool', 'unique objects (pool)'], ['families', 'similarity families']], renderSettings)),
         field('random seed', el('span', { class: 'seed' }, numInput('seed', { int: true, min: 1 }),
@@ -166,15 +186,17 @@ function renderSettings() {
       pool, fam,
       field('how feature values are drawn', select('sampling', [['balanced', 'balanced — each value used about equally often (respecting weights)'], ['weighted', 'random — independent draws with probability ∝ weight']]))),
 
-    section('2 · Body shapes', false, el('p', { class: 'hint' }, 'Tick the shapes to use; the number is the relative weight. Ticking only one shape keeps the body constant.'),
+    el('div', { class: 'divider' }, el('b', {}, 'Fine-tuning (optional)'), el('span', { class: 'hint' }, 'The defaults give very diverse stimuli. Open a section only to change details.')),
+
+    section('3 · Body shapes', false, el('p', { class: 'hint' }, 'Tick the shapes to use; the number is the relative weight. Ticking only one shape keeps the body constant.'),
       weightTable('bodies', BODIES, null, 'body:')),
 
-    section('3 · Part types', false, el('p', { class: 'hint' }, 'Parts on one object are always of different types.'), weightTable('parts', PARTS, null, 'part:')),
+    section('4 · Part types', false, el('p', { class: 'hint' }, 'Parts on one object are always of different types.'), weightTable('parts', PARTS, null, 'part:')),
 
-    section('4 · Attachment positions', false, el('p', { class: 'hint' }, 'Positions on the body where parts can sit (the front is kept free for the eyes).'),
+    section('5 · Attachment positions', false, el('p', { class: 'hint' }, 'Positions on the body where parts can sit (the front is kept free for the eyes).'),
       weightTable('slots', Object.keys(SLOTS), null, 'slot:')),
 
-    section('5 · Colours', false,
+    section('6 · Colours', false,
       el('div', { class: 'row' },
         field('number of colours', numInput('palette.n', { min: 1, max: 24, int: true })),
         field('lightness (OKLab L)', numInput('palette.L', { min: 0.3, max: 0.95, step: 0.01 })),
@@ -184,18 +206,18 @@ function renderSettings() {
       weightTable('colorWeights', Object.keys(palette).map(k => { if (S.colorWeights[k] === undefined) S.colorWeights[k] = 1; return k; }), palette, null, 'colours'),
       field('part colours', select('partColorRule', [['different', 'different from the body (balanced)'], ['single', 'one colour for all parts, different from the body'], ['same', 'same as the body'], ['any', 'any colour']]))),
 
-    section('6 · Proportions and part shape', false,
+    section('7 · Proportions and part shape', false,
       el('p', { class: 'hint' }, 'Distributions for the continuous features. Use “fixed value” to hold a feature constant.'),
       Object.keys(S.continuous).map(distRow)),
 
-    section('7 · Eyes and conditions', false,
+    section('8 · Eyes and conditions', false,
       el('div', { class: 'row' }, check('conditions.nonsocial', 'Non-social'), check('conditions.social', 'Social (eyes)'), check('conditions.scrambled', 'Scrambled (same eyes, non-face placement)')),
       el('div', { class: 'row' },
         field('eye radius', numInput('eyes.radius', { min: 0.02, max: 0.6, step: 0.01 }), 'world units (body ≈ 2)'),
         field('eye spacing', numInput('eyes.spacing', { min: 0, max: 1, step: 0.01 }), 'centre to eye'),
         field('eye height', numInput('eyes.height', { min: 0, max: 1, step: 0.01 }), 'fraction of body height'))),
 
-    section('8 · Views, camera and image', false,
+    section('9 · Views, camera and image', false,
       field('views (name: degrees)', el('input', { class: 'txt wide', value: S.views.map(v => `${v.name}: ${v.yaw}`).join(', '),
         onchange: e => {
           const vs = e.target.value.split(',').map(t => t.split(':').map(x => x.trim())).filter(t => t[0])
@@ -213,13 +235,11 @@ function renderSettings() {
         field('anti-aliasing', select('image.supersample', [[1, '1× (fast)'], [2, '2× (recommended)'], [3, '3× (slow)']].map(([v, t]) => [v, t])))),
     ),
 
-    section('9 · Luminance matching', false,
+    section('10 · Luminance matching', false,
       field('mode', select('luminance.mode', [['per-object-view', 'per object & view (keeps Social/Non-social identical outside the eyes)'], ['per-image', 'per image (every image exactly on target)'], ['off', 'off']])),
       field('target mean relative luminance', el('input', { class: 'txt', value: S.luminance.target,
         onchange: e => { const t = e.target.value.trim(); S.luminance.target = t === 'auto' || t === '' ? 'auto' : parseFloat(t); changed(); } }),
         '“auto” = the dimmest image in the set (nothing is brightened, no clipping). Use one fixed number for all batches of one study.')),
-
-    conditionSection(),
   );
   // the image.supersample select stores strings; normalise
   if (typeof S.image.supersample === 'string') S.image.supersample = +S.image.supersample;
@@ -242,8 +262,8 @@ function conditionSection() {
       el('td', {}, el('button', { class: 'x', title: 'remove condition', onclick: () => { A.conditions.splice(i, 1); changed(); renderSettings(); } }, '×')))));
   const sub = (...kids) => el('div', { class: 'subrules' }, ...kids);
   const withNum = (chk, path) => el('span', { class: 'checkwrap' }, chk, numInput(path, { min: 0, int: true, cls: 'tiny' }));
-  return section('10 · Condition sets', false,
-    el('p', { class: 'hint' }, 'Split the pool into the conditions of the experiment. Within one participant, every object is used in only one condition. Results appear above the thumbnails.'),
+  return section('1 · Condition sets', true,
+    el('p', { class: 'hint' }, 'Split the pool into the conditions of the experiment. Within one participant, every object is used in only one condition. Results appear at the top of the page.'),
     table,
     el('button', { onclick: () => { A.conditions.push({ name: 'Condition' + (A.conditions.length + 1), role: 'box', count: 5, rest: false, views: 'first' }); changed(); renderSettings(); } }, '+ add condition'),
     el('div', { class: 'row' },
@@ -465,7 +485,7 @@ function progress(frac, text) {
 async function generateAll() {
   if (!design || busy) return;
   const conds = [['Non-social', 'nonsocial'], ['Social', 'social'], ['Scrambled', 'scrambled']].filter(([, k]) => S.conditions[k]).map(([n]) => n);
-  if (!conds.length) { alert('Select at least one condition (section 7).'); return; }
+  if (!conds.length) { alert('Select at least one condition (section 8).'); return; }
   busy = true; cancelled = false; thumbJob++; thumbing = false;
   document.body.classList.add('busy');
   const t0 = performance.now();
@@ -629,7 +649,7 @@ Files
   metrics.csv     per image: luminance, object area, RMS contrast, clipping, bounding box, sha256
   summary.json    overall checks
   Condition sets/ assignment.csv (participant, condition, type, position, object, view, file)
-                  and checks.json (rules used, rule checks, balance) — if section 10 was used
+                  and checks.json (rules used, rule checks, balance) — if section 1 was used
 
 Luminance: mode "${sm.lum_match}", target mean relative luminance ${sm.target_rel_luminance.toFixed(5)}
   (range in this set ${sm.mean_rel_luminance_min.toFixed(5)}–${sm.mean_rel_luminance_max.toFixed(5)};
@@ -672,7 +692,7 @@ function init() {
   $('#save').addEventListener('click', () => el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: `fribble_settings_seed${S.seed}.json` }).click());
   $('#load').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { S = merge(defaults(), JSON.parse(await f.text())); renderSettings(); fillViewSelect(); changed(); } catch (err) { alert('Could not read settings: ' + err.message); }
+    try { S = merge(defaults(), upgrade(JSON.parse(await f.text()))); renderSettings(); fillViewSelect(); changed(); } catch (err) { alert('Could not read settings: ' + err.message); }
     e.target.value = '';
   });
   $('#reset').addEventListener('click', () => { if (confirm('Reset all settings to the defaults?')) { S = defaults(); renderSettings(); fillViewSelect(); changed(); } });
@@ -682,5 +702,5 @@ function init() {
 let fvTimer;
 function fillViewSelectSoon() { clearTimeout(fvTimer); fvTimer = setTimeout(fillViewSelect, 400); }
 
-window.fribble = { get settings() { return S; }, set settings(v) { S = merge(defaults(), v); renderSettings(); changed(); }, get design() { return design; }, generateAll, updateDesign };
+window.fribble = { get settings() { return S; }, set settings(v) { S = merge(defaults(), upgrade(v)); renderSettings(); changed(); }, get design() { return design; }, generateAll, updateDesign };
 init();

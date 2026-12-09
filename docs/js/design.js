@@ -2,7 +2,8 @@
 // Spec format is shared with the Blender pipeline (Stimulus Generator/render_blender.py).
 
 export const BODIES = ['box', 'hexprism', 'pentaprism', 'wedge', 'pyramid', 'icosphere',
-  'egg', 'cylinder', 'cone_trunc', 'pear', 'dome', 'torus', 'bean'];
+  'egg', 'cylinder', 'cone_trunc', 'pear', 'dome', 'torus', 'bean',
+  'capsule', 'star', 'crescent', 'lblock', 'diamond', 'hourglass', 'spindle', 'blob'];
 
 export const PARTS = ['horn', 'peg', 'knob', 'fork', 'loop', 'spiral', 'zigzag', 'hook',
   'spike', 'fin', 'paddle', 'cluster', 'disc'];
@@ -24,13 +25,13 @@ const ones = (list, w = 1) => Object.fromEntries(list.map(k => [k, w]));
 
 export function defaultSettings() {
   return {
-    version: 1,
+    version: 2,
     seed: 1,
     mode: 'pool',                 // 'pool' | 'families'
     sampling: 'balanced',         // 'balanced' | 'weighted'
     groups: [
-      { name: 'simple', prefix: 'S', count: 20, parts: 2, minDistance: 2, minSlotAngle: 80 },
-      { name: 'complex', prefix: 'C', count: 20, parts: 5, minDistance: 3, minSlotAngle: 40 },
+      { name: 'simple', prefix: 'S', count: 100, parts: 2, minDistance: 2, minSlotAngle: 80 },
+      { name: 'complex', prefix: 'C', count: 100, parts: 5, minDistance: 3, minSlotAngle: 40 },
     ],
     nested: false,
     families: { count: 5, parts: 5, levels: [1, 2, 3], perLevel: 2, minSlotAngle: 40,
@@ -38,17 +39,19 @@ export function defaultSettings() {
     bodies: ones(BODIES),
     parts: ones(PARTS),
     slots: ones(Object.keys(SLOTS)),
-    palette: { L: 0.70, maxC: 0.16, n: 10, hueStart: 20 },
+    palette: { L: 0.70, maxC: 0.16, n: 12, hueStart: 20 },
     colorWeights: {},             // name -> weight (missing = 1)
     partColorRule: 'different',   // 'different' | 'same' | 'single' | 'any'
     continuous: {
-      bodyWidth: { dist: 'uniform', min: 0.88, max: 1.12, mean: 1, sd: 0.08, value: 1 },
-      bodyHeight: { dist: 'uniform', min: 0.88, max: 1.12, mean: 1, sd: 0.08, value: 1 },
-      bodyDepth: { dist: 'uniform', min: 0.85, max: 1.10, mean: 1, sd: 0.08, value: 1 },
-      partLength: { dist: 'uniform', min: 0.80, max: 1.15, mean: 1, sd: 0.1, value: 1 },
-      partThickness: { dist: 'uniform', min: 0.09, max: 0.12, mean: 0.105, sd: 0.01, value: 0.105 },
-      partBend: { dist: 'uniform', min: 0.4, max: 1.0, mean: 0.7, sd: 0.15, value: 0.7 },
-      partTwist: { dist: 'uniform', min: -25, max: 25, mean: 0, sd: 10, value: 0 },
+      bodyWidth: { dist: 'uniform', min: 0.6, max: 1.6, mean: 1, sd: 0.25, value: 1 },
+      bodyHeight: { dist: 'uniform', min: 0.6, max: 1.6, mean: 1, sd: 0.25, value: 1 },
+      bodyDepth: { dist: 'uniform', min: 0.7, max: 1.2, mean: 1, sd: 0.12, value: 1 },
+      bodyBend: { dist: 'uniform', min: -0.8, max: 0.8, mean: 0, sd: 0.4, value: 0 },
+      bodyTaper: { dist: 'uniform', min: -0.5, max: 0.5, mean: 0, sd: 0.25, value: 0 },
+      partLength: { dist: 'uniform', min: 0.7, max: 1.4, mean: 1, sd: 0.15, value: 1 },
+      partThickness: { dist: 'uniform', min: 0.08, max: 0.13, mean: 0.105, sd: 0.012, value: 0.105 },
+      partBend: { dist: 'uniform', min: 0.2, max: 1.0, mean: 0.6, sd: 0.2, value: 0.6 },
+      partTwist: { dist: 'uniform', min: -30, max: 30, mean: 0, sd: 12, value: 0 },
     },
     eyes: { radius: 0.16, spacing: 0.30, height: 0.66 },
     conditions: { nonsocial: true, social: true, scrambled: true },
@@ -63,6 +66,8 @@ export const CONTINUOUS_LABELS = {
   bodyWidth: ['Body width', 'scale factor'],
   bodyHeight: ['Body height', 'scale factor'],
   bodyDepth: ['Body depth', 'scale factor'],
+  bodyBend: ['Body bend', 'curves the body sideways (0 = straight)'],
+  bodyTaper: ['Body taper', '+ = narrower top, − = narrower bottom'],
   partLength: ['Part length', 'relative to body (1 = half body height)'],
   partThickness: ['Part thickness', 'tube radius, body units'],
   partBend: ['Part bend', 'amount of curvature (sign is random)'],
@@ -235,6 +240,8 @@ function newObject(S, palette, id, complexity, nParts, minSlotAngle, r, counts, 
       sx: round(drawValue(r, S.continuous.bodyWidth)),
       sz: round(drawValue(r, S.continuous.bodyHeight)),
       depth: round(drawValue(r, S.continuous.bodyDepth)),
+      bend: round(drawValue(r, S.continuous.bodyBend)),
+      taper: round(drawValue(r, S.continuous.bodyTaper)),
     };
     parts = [];
   }
@@ -357,11 +364,11 @@ export function generateDesign(S) {
 // ------------------------------------------------------------------ tables
 export function featuresCSV(objects) {
   const maxp = Math.max(...objects.map(o => o.parts.length));
-  const head = ['id', 'complexity', 'family', 'changed_features', 'matched_id', 'body_shape', 'body_color', 'body_width', 'body_height', 'body_depth'];
+  const head = ['id', 'complexity', 'family', 'changed_features', 'matched_id', 'body_shape', 'body_color', 'body_width', 'body_height', 'body_depth', 'body_bend', 'body_taper'];
   for (let i = 1; i <= maxp; i++) head.push(...['type', 'slot', 'color', 'length', 'thickness', 'bend', 'twist'].map(k => `part${i}_${k}`));
   const rows = [head.join(',')];
   for (const o of objects) {
-    const row = [o.id, o.complexity, o.family ?? '', o.changed_features ?? '', o.matched_id ?? '', o.body.shape, o.body.color, o.body.sx, o.body.sz, o.body.depth];
+    const row = [o.id, o.complexity, o.family ?? '', o.changed_features ?? '', o.matched_id ?? '', o.body.shape, o.body.color, o.body.sx, o.body.sz, o.body.depth, o.body.bend ?? 0, o.body.taper ?? 0];
     for (let i = 0; i < maxp; i++) {
       const p = o.parts[i] || {};
       row.push(...['type', 'slot', 'color', 'length', 'thickness', 'bend', 'twist'].map(k => p[k] ?? ''));

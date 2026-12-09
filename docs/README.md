@@ -17,21 +17,20 @@ That is why it can be hosted for free on GitHub Pages.
 
 A full explanation of every setting is in the **[user guide](GUIDE.md)**.
 
-1. **Section 1:** set how many stimuli you want.
-   * *Unique objects (pool)*: groups (e.g. simple = 2 parts, complex = 5 parts)
-     with a minimum feature distance between any two objects.
-   * *Similarity families*: prototypes plus variants that differ in exactly
-     1, 2, 3 … features.
-2. **Sections 2–6:** choose which body shapes, part types, attachment positions
-   and colours may be used, and their relative weights. Choose the distributions
-   (fixed, uniform or truncated normal) for proportions, part length, thickness,
-   bend and twist.
-3. **Sections 7–9:** set the eyes and conditions, the views and image size, and
-   the luminance matching.
+1. **Section 1 (Condition sets):** how the pool is split into conditions
+   (default: Familiar 1, Uncertainty 10, Ambiguity 10, Novelty = the rest; a
+   new draw for each of 20 participants), with switchable rules. Results
+   appear at the top of the page.
+2. **Section 2 (How many stimuli):** groups of objects (default: 100 simple
+   with 2 parts + 100 complex with 5 parts) or similarity families.
+3. **Sections 3–10 (Fine-tuning, optional):** body shapes, part types,
+   attachment positions, colours, distributions for proportions/bend/taper and
+   part shape, eyes and conditions, views and image size, luminance matching.
+   The defaults are chosen to give very diverse stimuli.
 4. Click a thumbnail to inspect an object in 3D (drag to rotate, switch
    condition and view).
 5. **Generate & download ZIP.** 200 objects × 3 views × 3 conditions take about
-   1–3 minutes on a recent laptop.
+   2–4 minutes on a recent laptop.
 
 The settings are kept in the browser between visits. **Save settings** writes
 them to a JSON file; anyone who loads that file (with the same seed) gets
@@ -93,6 +92,7 @@ because browsers block JavaScript modules on `file://` pages.
   (body and part meshes), `js/render.js` (three.js scene, eye placement, layer
   rendering), `js/post.js` (compositing, luminance, PNG, metrics) and
   `js/main.js` (user interface).
-* The renderer is a browser version of the Blender pipeline. The same spec
-  gives the same objects in both, but shading differs slightly (three.js
-  versus Blender EEVEE).
+* The renderer is a browser version of the Blender pipeline, but the web app
+  has more features: the Blender pipeline does not know the newer body shapes
+  (capsule, star, crescent, lblock, diamond, hourglass, spindle, blob) or body
+  bend and taper. Use the web app for current stimulus sets.
