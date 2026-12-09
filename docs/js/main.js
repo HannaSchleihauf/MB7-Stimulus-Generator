@@ -4,6 +4,7 @@ import {
 } from './design.js';
 import { FribbleRenderer } from './render.js';
 import { INFO } from './info.js';
+import { defaultAssign, sampleAssignment, assignmentCSV, assignmentSummary, viewsFor } from './assign.js';
 import { over, lumParts, finalize, diffMask, toPNG, toThumb, contactSheet, toCSV, sha256, hexToLinear } from './post.js';
 
 const $ = s => document.querySelector(s);
@@ -45,13 +46,15 @@ document.addEventListener('click', closeInfo);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
 document.addEventListener('scroll', closeInfo, true);
 
-let S = loadStored() || defaultSettings();
+const defaults = () => ({ ...defaultSettings(), assign: defaultAssign() });
+let S = loadStored() || defaults();
+let assignRes = null, assignPart = 0;
 let design = null;
 let R = null;
 let busy = false, cancelled = false, thumbJob = 0, thumbing = false;
 
 function loadStored() {
-  try { const t = localStorage.getItem('fribble-settings'); return t ? merge(defaultSettings(), JSON.parse(t)) : null; } catch { return null; }
+  try { const t = localStorage.getItem('fribble-settings'); return t ? merge(defaults(), JSON.parse(t)) : null; } catch { return null; }
 }
 function store() { try { localStorage.setItem('fribble-settings', JSON.stringify(S)); } catch { /* ignore */ } }
 function merge(base, over) {
@@ -215,10 +218,111 @@ function renderSettings() {
       field('target mean relative luminance', el('input', { class: 'txt', value: S.luminance.target,
         onchange: e => { const t = e.target.value.trim(); S.luminance.target = t === 'auto' || t === '' ? 'auto' : parseFloat(t); changed(); } }),
         '“auto” = the dimmest image in the set (nothing is brightened, no clipping). Use one fixed number for all batches of one study.')),
+
+    conditionSection(),
   );
   // the image.supersample select stores strings; normalise
   if (typeof S.image.supersample === 'string') S.image.supersample = +S.image.supersample;
   [...root.querySelectorAll('details')].forEach((d, i) => { if (openState[i] !== undefined) d.open = openState[i]; });
+}
+
+function conditionSection() {
+  const A = S.assign;
+  const viewOpts = [['all', 'all views'], ['first', 'first view'], ...S.views.map(v => [v.name, v.name])];
+  const table = el('table', { class: 'groups conds' },
+    el('tr', {}, ['condition', 'type', 'objects', 'views', ''].map(h => el('th', {}, h, h ? infoBtn('c:' + h, h) : null))),
+    A.conditions.map((c, i) => el('tr', {},
+      el('td', {}, el('input', { value: c.name, class: 'txt', onchange: e => { c.name = e.target.value.trim(); changed(); } })),
+      el('td', {}, select(`assign.conditions.${i}.role`, [['box', 'box'], ['familiar', 'familiar'], ['novelty', 'novelty']], renderSettings)),
+      el('td', {}, c.role === 'novelty'
+        ? el('span', { class: 'restcell' }, el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: c.rest,
+          onchange: e => { c.rest = e.target.checked; changed(); renderSettings(); } }), 'rest'), c.rest ? null : numInput(`assign.conditions.${i}.count`, { min: 0, int: true, cls: 'short' }))
+        : numInput(`assign.conditions.${i}.count`, { min: 0, int: true, cls: 'short' })),
+      el('td', {}, select(`assign.conditions.${i}.views`, viewOpts)),
+      el('td', {}, el('button', { class: 'x', title: 'remove condition', onclick: () => { A.conditions.splice(i, 1); changed(); renderSettings(); } }, '×')))));
+  const sub = (...kids) => el('div', { class: 'subrules' }, ...kids);
+  const withNum = (chk, path) => el('span', { class: 'checkwrap' }, chk, numInput(path, { min: 0, int: true, cls: 'tiny' }));
+  return section('10 · Condition sets', false,
+    el('p', { class: 'hint' }, 'Split the pool into the conditions of the experiment. Within one participant, every object is used in only one condition. Results appear above the thumbnails.'),
+    table,
+    el('button', { onclick: () => { A.conditions.push({ name: 'Condition' + (A.conditions.length + 1), role: 'box', count: 5, rest: false, views: 'first' }); changed(); renderSettings(); } }, '+ add condition'),
+    el('div', { class: 'row' },
+      field('assignment', select('assign.mode', [['same', 'same for all participants'], ['per-participant', 'new draw for each participant']], renderSettings)),
+      A.mode === 'per-participant' ? field('participants', numInput('assign.participants', { min: 1, max: 1000, int: true })) : null,
+      field('assignment seed', el('span', { class: 'seed' }, numInput('assign.seed', { int: true, min: 1 }),
+        el('button', { title: 'draw again', onclick: drawAgain }, '🎲')))),
+    el('div', { class: 'rulebox' },
+      el('div', { class: 'rulehead' }, el('b', {}, 'Rules within each box'), infoBtn('rules within a box', 'Rules within each box')),
+      check('assign.box.diffBodyColor', 'different body colours', null, 'box:colour'),
+      check('assign.box.diffBodyShape', 'different body shapes', null, 'box:shape'),
+      withNum(check('assign.box.minDistanceOn', 'minimum feature distance', null, 'box:dist'), 'assign.box.minDistance'),
+      check('assign.box.noSharedPartTypes', 'no shared part types', null, 'box:parts')),
+    el('div', { class: 'rulebox' }, check('assign.balance', 'Balance between boxes', null, 'balance')),
+    el('div', { class: 'rulebox' },
+      check('assign.novelty.orderOn', 'Novelty order: consecutive stimuli must …', null, 'nov:on', 'Novelty order'),
+      sub(check('assign.novelty.diffBodyColor', 'differ in body colour', null, 'nov:colour'),
+        check('assign.novelty.diffBodyShape', 'differ in body shape', null, 'nov:shape'),
+        withNum(check('assign.novelty.minDistanceOn', 'be at least this many features apart', null, 'nov:dist'), 'assign.novelty.minDistance'))),
+    el('div', { class: 'rulebox' },
+      el('div', { class: 'rulehead' }, el('b', {}, 'Familiar object'), infoBtn('familiar', 'Familiar object')),
+      withNum(check('assign.familiar.distinctOn', 'clearly different from all box objects: at least this many features', null, 'fam:dist'), 'assign.familiar.minDistance'),
+      el('p', { class: 'hint' }, 'Its views are chosen in the “views” column of the table above (default: all views).')),
+    check('assign.includeInZip', 'Include the assignment in the ZIP', null, 'zip'));
+}
+
+function drawAgain() { S.assign.seed = 1 + Math.floor(Math.random() * 99999); changed(); renderSettings(); }
+
+// ---------------------------------------------------------------- condition sets: results
+function runAssignment() {
+  const panel = $('#assign');
+  if (!design) { panel.classList.add('hidden'); assignRes = null; return; }
+  panel.classList.remove('hidden');
+  assignRes = sampleAssignment(design.objects, S.assign);
+  if (assignRes.errors) { assignPart = 0; renderAssign(); return; }
+  assignPart = Math.min(assignPart, assignRes.participants.length - 1);
+  renderAssign();
+}
+
+function renderAssign() {
+  const res = assignRes, A = S.assign;
+  const head = $('#assignhead'), body = $('#assignbody');
+  body.replaceChildren();
+  const psel = el('select', { onchange: e => { assignPart = +e.target.value; renderAssign(); renderThumbs(); } },
+    (res.participants || []).map((_, i) => el('option', { value: i, selected: i === assignPart }, A.mode === 'same' ? 'all participants' : `participant ${i + 1}`)));
+  head.replaceChildren(...[el('b', {}, 'Condition sets'), infoBtn('condsets', 'Condition sets'), res.participants?.length > 1 ? psel : (res.participants ? el('span', { class: 'hint' }, 'same for all participants') : null),
+    el('div', { class: 'spacer' }),
+    el('button', { class: 'btn small', onclick: drawAgain }, '🎲 Draw again'),
+    el('button', { class: 'btn small', disabled: !!res.errors, onclick: downloadAssignment }, 'Download assignment (CSV)')].filter(Boolean));
+  if (res.errors) { res.errors.forEach(e => body.append(el('div', { class: 'err' }, e))); return; }
+  const p = res.participants[assignPart], chk = res.checks.perParticipant[assignPart];
+  p.notes.forEach(n => body.append(el('div', { class: 'warn' }, n)));
+  if (p.unused.length) body.append(el('div', { class: 'hint' }, `${p.unused.length} objects not used in any condition: ${p.unused.slice(0, 12).join(', ')}${p.unused.length > 12 ? ' …' : ''}`));
+  if (res.participants.length > 1) {
+    const u = res.checks.objectUseAcrossParticipants;
+    body.append(el('div', { class: 'pills' }, el('span', { class: 'hint' }, 'Across participants, each object was used:'),
+      res.conds.filter(c => c.role !== 'novelty').map(c => el('span', { class: 'pill' }, `${c.name}: ${u[c.name].min}–${u[c.name].max}× (${u[c.name].objectsUsed} different objects)`))));
+  }
+  for (const c of res.conds) {
+    const list = p.sets[c.name] || [], k = chk[c.name];
+    const pills = [];
+    if (k.ruleViolations !== undefined) pills.push(k.ruleViolations ? el('span', { class: 'pill bad' }, `${k.ruleViolations} rule violation(s)`) : el('span', { class: 'pill ok' }, 'rules ✓'));
+    if (list.length > 1) pills.push(el('span', { class: 'pill' }, `mean distance ${k.meanDistance}`));
+    if (k.groups) pills.push(el('span', { class: 'pill' }, Object.entries(k.groups).map(([g, n]) => `${g} ${n}`).join(' · ')));
+    if (k.minDistanceToBoxes !== undefined && k.minDistanceToBoxes !== null) pills.push(el('span', { class: 'pill' }, `≥ ${k.minDistanceToBoxes} features from every box object`));
+    if (k.orderBreaks !== undefined) pills.push(k.orderBreaks ? el('span', { class: 'pill bad' }, `order: ${k.orderBreaks} break(s)`) : el('span', { class: 'pill ok' }, 'order rules ✓'));
+    const vs = viewsFor(c, S.views);
+    const maxShow = 40;
+    body.append(el('div', { class: 'arow' },
+      el('div', { class: 'ahead' }, el('b', {}, c.name), el('span', { class: 'hint' }, `${c.role} · ${list.length} object${list.length === 1 ? '' : 's'} · ${vs.length > 1 ? vs.length + ' views' : vs[0] || ''}`), ...pills),
+      el('div', { class: 'astrip' }, list.slice(0, maxShow).map(o => el('div', { class: 'athumb', onclick: () => showObject(o) }, thumbImg(o), el('span', {}, o.id))),
+        list.length > maxShow ? el('span', { class: 'hint' }, `+ ${list.length - maxShow} more`) : null)));
+  }
+}
+
+function downloadAssignment() {
+  if (!assignRes || assignRes.errors) return;
+  const blob = new Blob([assignmentCSV(assignRes, S.assign, S.views)], { type: 'text/csv' });
+  el('a', { href: URL.createObjectURL(blob), download: `assignment_seed${S.seed}_aseed${S.assign.seed}.csv` }).click();
 }
 
 // ---------------------------------------------------------------- design + previews
@@ -238,11 +342,13 @@ function updateDesign() {
   } catch (e) {
     design = null;
     msg.append(el('div', { class: 'err' }, e.message));
+    runAssignment();
     $('#thumbs').replaceChildren();
     $('#stats').textContent = '';
     return;
   }
   design.warnings.forEach(w => msg.append(el('div', { class: 'warn' }, w)));
+  runAssignment();
   const ds = distanceSummary(design.objects);
   const nConds = Object.values(S.conditions).filter(Boolean).length;
   const nImgs = design.objects.length * S.views.length * nConds;
@@ -255,37 +361,59 @@ function updateDesign() {
   renderThumbs();
 }
 
+// thumbnails are cached by object + appearance settings, so redraws are instant
+const thumbCache = new Map();
+function hashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function thumbKey(o) {
+  return hashStr(JSON.stringify([o.body, o.parts, o.eyes, design.palette, S.eyes, S.camera, S.image.background, S.image.targetArea,
+    S.image.width, S.image.height, S.views[0], S.conditions.social]));
+}
+function thumbImg(o) {
+  const k = thumbKey(o);
+  const img = el('img', { 'data-tk': k, alt: o.id, title: describe(o) });
+  const v = thumbCache.get(k);
+  if (v) img.src = v; else if (v === null) img.classList.add('failed');
+  return img;
+}
+
 async function renderThumbs() {
   const job = ++thumbJob;
   const box = $('#thumbs');
   box.replaceChildren();
   if (!design) return;
   const max = 60;
-  const objs = design.objects.slice(0, max);
+  design.objects.slice(0, max).forEach(o => {
+    const cell = el('div', { class: 'thumb', onclick: () => showObject(o, cell) }, thumbImg(o), el('div', { class: 'tlabel' }, o.id));
+    box.append(cell);
+  });
+  if (design.objects.length > max) box.append(el('div', { class: 'hint more' }, `+ ${design.objects.length - max} more (shown in the condition sets above)`));
+  if (busy) return;
   const tS = { ...S, image: { ...S.image, width: 240, height: Math.round(240 * S.image.height / S.image.width), supersample: 1 } };
   const bg = hexToLinear(S.image.background);
-  const cells = objs.map(o => {
-    const c = el('canvas', { width: tS.image.width, height: tS.image.height });
-    const cell = el('div', { class: 'thumb', title: describe(o), onclick: () => showObject(o, cell) }, c, el('div', { class: 'tlabel' }, o.id));
-    box.append(cell);
-    return { o, c, cell };
-  });
-  if (design.objects.length > max) box.append(el('div', { class: 'hint more' }, `+ ${design.objects.length - max} more (not previewed)`));
-  if (busy) return;
+  const cv = el('canvas', { width: tS.image.width, height: tS.image.height });
+  // grid objects first, then the ones shown in the condition sets, then the rest
+  const shown = assignRes?.participants?.[assignPart] ? Object.values(assignRes.participants[assignPart].sets).flat() : [];
+  const todo = [...new Map([...design.objects.slice(0, max), ...shown, ...design.objects].map(o => [o.id, o])).values()];
   thumbing = true;
-  for (const { o, c, cell } of cells) {
+  for (const o of todo) {
     if (job !== thumbJob || busy) { if (job === thumbJob) thumbing = false; return; }
+    const k = thumbKey(o);
+    if (thumbCache.has(k)) continue;
     try {
       R.setupCamera(tS);
       R.build(o, design.palette, tS);
       const base = R.renderLayer('base', S.views[0]?.yaw ?? 0);
-      const eyes = R.renderLayer('eyes', S.views[0]?.yaw ?? 0);
-      const img = S.conditions.social ? over(eyes, base) : base;
+      const img = S.conditions.social ? over(R.renderLayer('eyes', S.views[0]?.yaw ?? 0), base) : base;
       const { pixels } = finalize(img, 1, bg, tS.image.width, tS.image.height);
-      c.getContext('2d').putImageData(new ImageData(pixels, tS.image.width, tS.image.height), 0, 0);
+      cv.getContext('2d').putImageData(new ImageData(pixels, tS.image.width, tS.image.height), 0, 0);
+      thumbCache.set(k, cv.toDataURL('image/jpeg', 0.85));
     } catch (e) {
-      cell.classList.add('failed'); cell.title = e.message;
+      thumbCache.set(k, null);
     }
+    document.querySelectorAll(`img[data-tk="${k}"]`).forEach(im => {
+      const v = thumbCache.get(k);
+      if (v) im.src = v; else { im.classList.add('failed'); im.closest('.thumb')?.classList.add('failed'); }
+    });
     await new Promise(r => setTimeout(r, 0));
   }
   if (job === thumbJob) { thumbing = false; reshowPreview(); }
@@ -307,6 +435,7 @@ function showObject(o, cell) {
   document.querySelectorAll('.thumb.sel').forEach(x => x.classList.remove('sel'));
   cell?.classList.add('sel');
   previewObj = o;
+  if (!cell) document.querySelector('#preview3d')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   try {
     R.setupCamera(S);
     R.build(o, design.palette, S);
@@ -456,6 +585,13 @@ async function generateAll() {
     zip.file('metrics.csv', toCSV(rows));
     zip.file('summary.json', JSON.stringify(summary, null, 2));
     if (failed.length) zip.file('failed.txt', failed.join('\n') + '\n');
+    if (S0.assign.includeInZip) {
+      const ar = sampleAssignment(d.objects, S0.assign);
+      if (!ar.errors) {
+        zip.file('Condition sets/assignment.csv', assignmentCSV(ar, S0.assign, S0.views));
+        zip.file('Condition sets/checks.json', assignmentSummary(ar, S0.assign));
+      } else zip.file('Condition sets/ERROR.txt', ar.errors.join('\n') + '\n');
+    }
     zip.file('README.txt', readme(S0, summary));
 
     progress(1, 'Packing ZIP…');
@@ -492,6 +628,8 @@ Files
   distances.csv   pairwise feature distance (body shape + body colour + part types not shared)
   metrics.csv     per image: luminance, object area, RMS contrast, clipping, bounding box, sha256
   summary.json    overall checks
+  Condition sets/ assignment.csv (participant, condition, type, position, object, view, file)
+                  and checks.json (rules used, rule checks, balance) — if section 10 was used
 
 Luminance: mode "${sm.lum_match}", target mean relative luminance ${sm.target_rel_luminance.toFixed(5)}
   (range in this set ${sm.mean_rel_luminance_min.toFixed(5)}–${sm.mean_rel_luminance_max.toFixed(5)};
@@ -534,15 +672,15 @@ function init() {
   $('#save').addEventListener('click', () => el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })), download: `fribble_settings_seed${S.seed}.json` }).click());
   $('#load').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { S = merge(defaultSettings(), JSON.parse(await f.text())); renderSettings(); fillViewSelect(); changed(); } catch (err) { alert('Could not read settings: ' + err.message); }
+    try { S = merge(defaults(), JSON.parse(await f.text())); renderSettings(); fillViewSelect(); changed(); } catch (err) { alert('Could not read settings: ' + err.message); }
     e.target.value = '';
   });
-  $('#reset').addEventListener('click', () => { if (confirm('Reset all settings to the defaults?')) { S = defaultSettings(); renderSettings(); fillViewSelect(); changed(); } });
+  $('#reset').addEventListener('click', () => { if (confirm('Reset all settings to the defaults?')) { S = defaults(); renderSettings(); fillViewSelect(); changed(); } });
   document.addEventListener('change', e => { if (e.target.closest('#settings')) fillViewSelectSoon(); });
   updateDesign();
 }
 let fvTimer;
 function fillViewSelectSoon() { clearTimeout(fvTimer); fvTimer = setTimeout(fillViewSelect, 400); }
 
-window.fribble = { get settings() { return S; }, set settings(v) { S = merge(defaultSettings(), v); renderSettings(); changed(); }, get design() { return design; }, generateAll, updateDesign };
+window.fribble = { get settings() { return S; }, set settings(v) { S = merge(defaults(), v); renderSettings(); changed(); }, get design() { return design; }, generateAll, updateDesign };
 init();

@@ -9,7 +9,7 @@ Contents:
 
 1. [How the app works](#how-the-app-works)
 2. [The screen](#the-screen)
-3. [Settings, section by section](#settings-section-by-section)
+3. [Settings, section by section](#settings-section-by-section) (incl. [condition sets](#10--condition-sets))
 4. [Buttons](#buttons)
 5. [The downloaded ZIP](#the-downloaded-zip)
 6. [Recipes](#recipes)
@@ -276,6 +276,74 @@ Luminance here is computed from the image values (relative luminance, 0–1).
 The actual light coming from a screen depends on the monitor, so check the
 display with a photometer.
 
+### 10 · Condition sets
+
+This section splits the stimulus pool into the conditions of the experiment,
+for example 1 Familiar object, 10 objects in the Uncertainty box, 10 in the
+Ambiguity box, and the rest for Novelty. **Within one participant, every
+object is used in only one condition.** The result appears in the main area
+(above the thumbnails), with one row of thumbnails per condition and green or
+red checks.
+
+**Condition table**: one row per condition. *+ add condition* adds a row and ×
+removes one.
+
+| Column | Meaning |
+|---|---|
+| **condition** | Name (e.g. Uncertainty). Names must be different. |
+| **type** | *box*: a set of objects shown together. The box rules and balancing below apply. *familiar*: the object shown repeatedly. *novelty*: unique objects shown once each. |
+| **objects** | How many objects the condition gets. For novelty, tick **rest** to give it every object not used elsewhere. |
+| **views** | Which views (section 8) are listed for this condition: *all views* (e.g. the familiar object from several angles), *first view*, or one specific view. |
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **assignment** | *Same for all participants*: one draw for everybody. *New draw for each participant*: everybody gets their own assignment. Objects that have been in a condition least often are preferred, so across participants each object serves in each condition about equally often. | new draw per participant |
+| **participants** | Number of participant assignments. The drop-down in the results panel shows each one. | 20 |
+| **assignment seed** | Fixes the draw (independent of the stimulus seed). 🎲 or *Draw again* makes a new draw. | 1 |
+
+**Rules within each box**: every pair of objects in the same box must follow
+the ticked rules, so the objects in a box are easy to tell apart.
+
+| Rule | Meaning | Default |
+|---|---|---|
+| different body colours | No two objects in a box share a body colour. With 10 colours, a box can hold at most 10 objects. | on |
+| different body shapes | No two objects in a box share a body shape (13 shapes). | on |
+| minimum feature distance | Any two objects in a box differ in at least this many features. | on, 3 |
+| no shared part types | No two objects in a box share any part type. Strict. | off |
+
+**Balance between boxes** [on]: every box gets the same mix of body shapes,
+body colours and complexity (simple/complex) as the whole pool, and the boxes
+get a similar average similarity between their objects. This prevents, for
+example, one box getting mostly complex objects by chance. The results panel
+shows the complexity mix and the mean distance for each box.
+
+**Novelty order** [on]: puts the novelty objects in a presentation order in
+which consecutive stimuli *differ in body colour* [on], *differ in body shape*
+[off], and/or *are at least N features apart* [off]. The order is listed in
+the *position* column of the assignment.
+
+**Familiar object**: *clearly different from all box objects* [on, 3]: the
+familiar object differs from every box object in at least this many features.
+Its views are chosen in the condition table.
+
+**Include the assignment in the ZIP** [on]: adds a `Condition sets` folder to
+the download (see below).
+
+**Results panel**
+
+* *participant* drop-down: look at each participant's assignment.
+* *Across participants …*: how often each object was used in each condition
+  (e.g. "Uncertainty: 0–2×, 191 different objects").
+* Per condition: *rules ✓* / *rule violations*, *mean distance* (average
+  feature distance within the condition), the simple/complex mix, *≥ N
+  features from every box object* (familiar), and *order rules ✓* / *order
+  breaks* (novelty).
+* *Draw again*: new draw. *Download assignment (CSV)*: saves the assignment.
+* Click a thumbnail to inspect the object in the 3D preview.
+
+If the rules cannot all be met, a red message says what to relax (smaller
+boxes, fewer rules, lower minimum distance, more shapes or colours).
+
 ---
 
 ## Buttons
@@ -305,6 +373,8 @@ display with a photometer.
 | `metrics.csv` | One row per image (columns below). |
 | `summary.json` | Overall checks: luminance range, target, number of images with clipping or touching the border, feature-distance summary and warnings. |
 | `failed.txt` | Only present if some objects could not be built; lists them with the reason. |
+| `Condition sets/assignment.csv` | If section 10 is used: one row per participant, condition, object and view, with columns `participant, condition, type, position, object_id, group, body_shape, body_color, view, file`. `file` is the image name to load from the Non-social, Social or Scrambled folder. |
+| `Condition sets/checks.json` | The rules that were used, and the rule and balance checks for every participant. |
 
 **`metrics.csv` columns**
 
@@ -350,6 +420,11 @@ Families mode, under *features that may change* tick only *body shape*, levels
 Make the first batch with luminance target *auto*. Copy `target_rel_luminance`
 from its `summary.json` into section 9 for all later batches, change only the
 seed (or the counts), and keep everything else the same.
+
+**Splitting the pool into Familiar / Uncertainty / Ambiguity / Novelty**
+Section 10 with the default table (1 / 10 / 10 / rest). Choose *new draw for
+each participant*, set the number of participants, tick the rules you want,
+check the results panel, and download the assignment (or include it in the ZIP).
 
 **Counterbalancing stimuli across conditions**
 Use `features.csv` to sort objects by body shape, body colour or part types,

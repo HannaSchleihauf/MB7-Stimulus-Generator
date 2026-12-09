@@ -120,3 +120,26 @@ th button.info { width: 14px; height: 14px; font-size: 10px; margin-left: 2px; }
 #infopop p { margin: 6px 0 0; }
 #infopop .ihead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #infopop .iclose { border: none; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted); padding: 0 2px; }
+
+/* condition sets (section 10 + results panel) */
+.rulebox { border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+.rulehead { display: flex; align-items: center; gap: 2px; }
+.subrules { display: flex; flex-direction: column; gap: 4px; padding-left: 22px; }
+input.tiny { width: 48px !important; margin-left: 6px; padding: 2px 4px; }
+.restcell { display: inline-flex; align-items: center; gap: 4px; }
+.restcell input.short { width: 52px !important; }
+table.conds th:nth-child(5), table.conds td:nth-child(5) { width: 24px; }
+table.conds select { width: 100%; padding: 3px 2px; }
+#assign { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+#assignhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#assignbody { display: flex; flex-direction: column; gap: 10px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill.ok { background: #e3f4e8; color: #1d6b35; }
+.pill.bad { background: var(--err-bg); color: var(--err); }
+.arow { display: flex; flex-direction: column; gap: 4px; }
+.ahead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.astrip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; align-items: center; }
+.athumb { flex: none; width: 104px; cursor: pointer; text-align: center; font-size: 10px; color: var(--muted); }
+.athumb img { width: 104px; height: 78px; display: block; border-radius: 4px; background: #222; object-fit: cover; }
+.thumb img { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 4px; background: #222; object-fit: cover; }
+img.failed { outline: 2px solid var(--err); opacity: .5; }

@@ -167,4 +167,36 @@ Yellow boxes are warnings (the set was made, but a constraint could not be fully
 
 With luminance target "auto", everything is rendered twice: once to measure luminance, once to save. 200 objects take about 1–3 minutes. Keep this tab open and visible while it runs.`,
   'exportspec': 'Downloads only the settings and the feature tables (spec.json, features.csv, distances.csv), without images. Useful for planning, or for rendering with the Blender pipeline in the repository.',
+  // ---- 10 · Condition sets
+  'c:condition': 'Name of the condition (e.g. Uncertainty). Used in the assignment table. Names must be different.',
+  'c:type': `Box: a set of objects that are shown together (e.g. the Uncertainty or Ambiguity box). The "Rules within each box" apply to it, and boxes are balanced against the pool.
+
+Familiar: the object(s) shown repeatedly. Can be required to be clearly different from all box objects.
+
+Novelty: unique objects shown once each. Takes all remaining objects (tick "rest") or a fixed number, and can be put in an order that follows the novelty rules.`,
+  'c:objects': 'How many objects this condition gets. For a novelty condition, tick "rest" to give it every object not used by the other conditions.',
+  'c:views': 'Which of the views (section 8) are listed for this condition in the assignment: all views (e.g. the familiar object from different angles), only the first view, or one specific view.',
+  'assignment': `Same for all participants: one draw, used for everybody.
+
+New draw for each participant: every participant gets their own assignment. Objects that have been in a condition least often are preferred, so across participants each object serves in each condition about equally often and stimulus effects average out.`,
+  'participants': 'How many participant assignments to draw (participant 1, 2, …). Use the drop-down in the results panel to look at each one.',
+  'assignment seed': 'A number that fixes the draw. The same pool, settings and assignment seed always give the same assignment. 🎲 or "Draw again" picks a new one. Independent of the random seed of the stimuli (section 1).',
+  'rules within a box': 'Rules that every pair of objects in the same box must follow, so that the objects in a box are easy to tell apart. Switch each rule on or off. If the rules cannot all be met, an error explains what to relax.',
+  'box:colour': 'No two objects in the same box have the same body colour. With 10 colours, a box can hold at most 10 objects under this rule.',
+  'box:shape': 'No two objects in the same box have the same body shape (13 shapes available).',
+  'box:dist': 'Any two objects in the same box differ in at least this many features (body shape + body colour + part types not shared). Default: 3.',
+  'box:parts': 'No two objects in the same box share any part type (e.g. not both have a horn). Strict: with many parts per object it can be impossible.',
+  'balance': `Makes every box resemble the whole pool, and therefore each other, in its mix of body shapes, body colours and complexity (simple/complex), and gives the boxes a similar average similarity between their objects.
+
+This prevents, for example, the Uncertainty box getting mostly complex objects by chance while the Ambiguity box gets mostly simple ones. When off, objects are only checked against the rules within each box.`,
+  'nov:on': 'Puts the novelty objects in a presentation order in which consecutive stimuli follow the rules below. The order is listed in the "position" column of the assignment. Untick to keep a random order.',
+  'nov:colour': 'Two novelty stimuli in a row never have the same body colour.',
+  'nov:shape': 'Two novelty stimuli in a row never have the same body shape.',
+  'nov:dist': 'Two novelty stimuli in a row differ in at least this many features.',
+  'familiar': 'Settings for the familiar object(s). Their views are chosen in the "views" column of the table above (default: all views).',
+  'fam:dist': 'The familiar object differs from every box object in at least this many features. If no object qualifies, the most different one is used and a warning appears.',
+  'zip': 'Adds a "Condition sets" folder to the ZIP with assignment.csv (one row per participant, condition, object and view, with the image file name) and checks.json (rules used and rule checks).',
+  'condsets': `The conditions drawn with the rules from section 10, one row per condition. Green = all rules met; red = rule violations or order breaks.
+
+"Mean distance" is the average feature distance between the objects of that condition (higher = more different). Click a thumbnail to inspect the object. "Draw again" makes a new draw; "Download assignment" saves it as a CSV.`,
 };
