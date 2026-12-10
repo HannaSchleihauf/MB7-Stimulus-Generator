@@ -15,6 +15,8 @@ export function defaultAssign() {
     seed: 1,
     box: { diffBodyColor: true, diffBodyShape: true, minDistanceOn: true, minDistance: 3, noSharedPartTypes: false },
     balance: true,
+    groups: {},                   // group name -> false to leave that group out (missing = drawn from)
+    balanceGroups: true,          // with several groups: same proportion of each group in every condition
     novelty: { orderOn: true, diffBodyColor: true, diffBodyShape: false, minDistanceOn: false, minDistance: 3 },
     familiar: { distinctOn: true, minDistance: 3 },
     includeInZip: true,
@@ -38,21 +40,20 @@ function meanDist(list, D) {
 }
 
 const KEYS = { shape: o => o.body.shape, color: o => o.body.color, group: o => o.complexity };
+const BAL_KEYS = { shape: KEYS.shape, color: KEYS.color };   // groups are handled by fixed quotas
 
-/** How far each box is from the make-up of the whole pool (`ref`: body shapes, colours,
- *  groups), plus how unequal the boxes are in within-box similarity. */
+/** How far each box is from the make-up of the whole pool (`ref`: body shapes, colours),
+ *  plus how unequal the boxes are in within-box similarity. */
 function imbalance(boxes, D, ref) {
   if (!boxes.length) return 0;
   const sizes = boxes.map(b => Math.max(1, b.length)), avg = sizes.reduce((a, b) => a + b, 0) / sizes.length;
   let s = 0;
-  for (const [k, key] of Object.entries(KEYS)) {
+  for (const [k, key] of Object.entries(BAL_KEYS)) {
     const vals = new Set([...boxes.flat().map(key), ...Object.keys(ref[k])]);
     for (const v of vals) {
       const c = boxes.map((b, i) => b.filter(o => key(o) === v).length / sizes[i] * avg);
-      // every box should match the make-up of the whole pool (which also makes the boxes alike);
-      // complexity (group) counts most
-      const w = k === 'group' ? 3 : 1;
-      s += w * c.reduce((t, x) => t + Math.abs(x - (ref[k][v] || 0) * avg), 0);
+      // every box should match the make-up of the whole pool (which also makes the boxes alike)
+      s += c.reduce((t, x) => t + Math.abs(x - (ref[k][v] || 0) * avg), 0);
     }
   }
   const md = boxes.map(b => meanDist(b, D));
@@ -68,8 +69,20 @@ function poolMakeup(objects) {
   return ref;
 }
 
+/** How many objects of each group a condition of size n gets: proportional to the pool, with the
+ *  leftover objects handed out in turn (rotating with `turn`, so they even out over boxes and participants). */
+function quotas(n, groups, frac, turn) {
+  const q = {}, rem = [];
+  groups.forEach(g => { const x = n * frac[g]; q[g] = Math.floor(x); rem.push([g, x - q[g]]); });
+  let left = n - groups.reduce((t, g) => t + q[g], 0);
+  rem.sort((a, b) => b[1] - a[1] || groups.indexOf(a[0]) - groups.indexOf(b[0]));
+  const order = rem.filter(x => x[1] > 1e-9).map(x => x[0]);
+  for (let k = 0; left > 0 && order.length; k++, left--) q[order[(k + turn) % order.length]]++;
+  return q;
+}
+
 // ------------------------------------------------------------------ one draw
-function drawOnce(objects, A, conds, usage, r, D) {
+function drawOnce(objects, A, conds, usage, r, D, p) {
   const used = new Set();
   const result = {};
   const notes = [];
@@ -79,13 +92,19 @@ function drawOnce(objects, A, conds, usage, r, D) {
   const usageCost = () => boxes.reduce((s, b, i) => s + b.reduce((t, o) => t + use(o, boxConds[i]), 0), 0);
   const ref = poolMakeup(objects);
   const score = () => (A.balance ? imbalance(boxes, D, ref) : 0) + usageCost();
+  // groups: with "balanced across conditions", every box gets fixed numbers of each group
+  const gs = [...new Set(objects.map(o => o.complexity))];
+  const byGroup = A.balanceGroups && gs.length > 1;
+  const frac = Object.fromEntries(gs.map(g => [g, objects.filter(o => o.complexity === g).length / objects.length]));
+  const quota = boxConds.map((c, i) => byGroup ? quotas(c.count, gs, frac, i + p) : null);
+  const groupOK = (o, i) => !byGroup || boxes[i].filter(x => x.complexity === o.complexity).length < quota[i][o.complexity];
 
   // 1. boxes, filled in turns so that they stay comparable
   for (;;) {
     const open = boxConds.map((c, i) => i).filter(i => boxes[i].length < boxConds[i].count);
     if (!open.length) break;
     for (const i of open) {
-      const cands = objects.filter(o => !used.has(o.id) && fitsBox(o, boxes[i], A.box, D));
+      const cands = objects.filter(o => !used.has(o.id) && groupOK(o, i) && fitsBox(o, boxes[i], A.box, D));
       if (!cands.length) return null;     // dead end: caller restarts
       let best = null, bestS = Infinity;
       for (const o of r.shuffle(cands).slice(0, 60)) {
@@ -109,13 +128,14 @@ function drawOnce(objects, A, conds, usage, r, D) {
         const j = Math.floor(r.random() * boxes.length);
         if (j === i || !boxes[j].length) continue;
         const b = Math.floor(r.random() * boxes[j].length), ob = boxes[j][b];
+        if (byGroup && ob.complexity !== oa.complexity) continue;
         boxes[i][a] = ob; boxes[j][b] = oa;
         if (fitsBox(ob, boxes[i], A.box, D) && fitsBox(oa, boxes[j], A.box, D)) {
           const s = score(); if (s <= cur) { cur = s; continue; }
         }
         boxes[i][a] = oa; boxes[j][b] = ob;
       } else {
-        const free = objects.filter(o => !used.has(o.id));
+        const free = objects.filter(o => !used.has(o.id) && (!byGroup || o.complexity === oa.complexity));
         if (!free.length) continue;
         const ob = free[Math.floor(r.random() * free.length)];
         boxes[i][a] = ob;
@@ -132,8 +152,16 @@ function drawOnce(objects, A, conds, usage, r, D) {
   // 3. familiar object(s)
   for (const c of conds.filter(c => c.role === 'familiar')) {
     const chosen = [];
+    // balanced: the familiar object's group takes turns across participants (and within the condition)
+    const fq = byGroup ? quotas(c.count, gs, frac, p) : null;
     for (let k = 0; k < c.count; k++) {
       let cands = objects.filter(o => !used.has(o.id) && fitsBox(o, chosen, A.box, D));
+      if (fq) {
+        const need = gs.filter(g => chosen.filter(x => x.complexity === g).length < fq[g]);
+        const g = need.length ? need[(p + k) % need.length] : null;
+        const inG = cands.filter(o => o.complexity === g);
+        if (inG.length) cands = inG;
+      }
       const distinct = o => !A.familiar.distinctOn || boxObjs.every(b => D(o, b) >= A.familiar.minDistance);
       let ok = cands.filter(distinct);
       if (!ok.length && cands.length) {
@@ -156,7 +184,11 @@ function drawOnce(objects, A, conds, usage, r, D) {
     if (!c.rest) {
       if (free.length < c.count) return null;
       free.sort((x, y) => use(x, c) - use(y, c));
-      free = free.slice(0, c.count);
+      if (byGroup) {
+        const q = quotas(c.count, gs, frac, p);
+        const pickG = gs.flatMap(g => free.filter(o => o.complexity === g).slice(0, q[g]));
+        free = pickG.length === c.count ? pickG : free.slice(0, c.count);
+      } else free = free.slice(0, c.count);
     }
     free.forEach(o => used.add(o.id));
     const { order, breaks } = orderNovelty(free, A.novelty, r, D);
@@ -196,8 +228,10 @@ export function orderNovelty(items, N, r, D) {
 }
 
 // ------------------------------------------------------------------ main entry
-export function sampleAssignment(objects, A) {
+export function sampleAssignment(allObjects, A) {
   const errors = [];
+  const objects = allObjects.filter(o => A.groups?.[o.complexity] !== false);
+  if (!objects.length) return { errors: ['No objects to draw from: tick at least one group under “draw from”.'] };
   const conds = A.conditions.filter(c => c.name && (c.rest || c.count > 0));
   const names = conds.map(c => c.name);
   if (new Set(names).size !== names.length) errors.push('Condition names must be different.');
@@ -224,7 +258,7 @@ export function sampleAssignment(objects, A) {
   const participants = [];
   for (let p = 0; p < nP; p++) {
     let draw = null;
-    for (let attempt = 0; attempt < 40 && !draw; attempt++) draw = drawOnce(objects, A, conds, usage, r, D);
+    for (let attempt = 0; attempt < 40 && !draw; attempt++) draw = drawOnce(objects, A, conds, usage, r, D, p);
     if (!draw) {
       return { errors: [`Could not fill the boxes with these rules (participant ${p + 1}). Switch off a rule, lower the minimum distance, use smaller boxes, or allow more shapes/colours.`] };
     }
@@ -247,8 +281,9 @@ function checkAll(participants, conds, A, D, objects) {
         let v = 0;
         for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (!pairOK(list[i], list[j], A.box, D)) v++;
         info.ruleViolations = v;
-        info.shapes = countBy(list, KEYS.shape); info.colors = countBy(list, KEYS.color); info.groups = countBy(list, KEYS.group);
+        info.shapes = countBy(list, KEYS.shape); info.colors = countBy(list, KEYS.color);
       }
+      info.groups = countBy(list, KEYS.group);
       if (c.role === 'familiar') {
         const boxObjs = conds.filter(x => x.role === 'box').flatMap(x => p.sets[x.name] || []);
         info.minDistanceToBoxes = list.length && boxObjs.length ? Math.min(...list.flatMap(o => boxObjs.map(b => D(o, b)))) : null;

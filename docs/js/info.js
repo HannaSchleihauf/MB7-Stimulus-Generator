@@ -3,7 +3,7 @@
 // Paragraphs are separated by blank lines. Keep in step with GUIDE.md.
 
 export const INFO = {
-  // ---- 2 · How many stimuli
+  // ---- 1 · How many stimuli
   'design': `Unique objects (pool): one or more groups of different objects. Use this for most studies.
 
 Similarity families: prototypes plus variants that differ from their prototype in an exact number of features. Use this when you need graded similarity.`,
@@ -174,7 +174,7 @@ Default: a_original: 0, b_left15: -15, c_right15: 15, d_left30: -30, e_right30: 
 Off: images keep their natural brightness, which differs with body colour, size and shape.
 
 Details (method and target) in section 10.`,
-  'mode': `How the brightness is matched (only when luminance matching is switched on in section 2).
+  'mode': `How the brightness is matched (only when luminance matching is switched on in section 1).
 
 All images exactly equal (default): every image (every object, view and version) hits the target exactly. Because the face adds a little light, the Social image of an object is made a few percent darker than its Non-social image, so they differ very slightly outside the face too.
 
@@ -196,7 +196,15 @@ Yellow boxes are warnings (the set was made, but a constraint could not be fully
 
 With luminance target "auto", everything is rendered twice: once to measure luminance, once to save. 200 objects take about 1–3 minutes. Keep this tab open and visible while it runs.`,
   'exportspec': 'Downloads only the settings and the feature tables (spec.json, features.csv, distances.csv), without images. Useful for planning, or for rendering with the Blender pipeline in the repository.',
-  // ---- 1 · Condition sets
+  // ---- 2 · Condition sets
+  'draw from': `Which groups of stimuli (section 1) the conditions are drawn from. Untick a group to leave it out completely, for example to use only the simple objects. The numbers show how many objects each group has.
+
+The stimuli themselves do not change: all groups are still created and exported; only the condition sets use the selected groups.`,
+  'balance groups': `Only when drawing from more than one group.
+
+On (default): every condition gets the same proportion of each group as the pool. With 100 simple and 100 complex objects, each box of 10 gets exactly 5 simple and 5 complex objects. Novelty then also gets half and half. The single familiar object alternates between the groups across participants (participant 1 simple, participant 2 complex, …).
+
+Off: objects are drawn regardless of their group, so a box can by chance get, for example, 7 complex and 3 simple objects.`,
   'c:condition': 'Name of the condition (e.g. Uncertainty). Used in the assignment table. Names must be different.',
   'c:type': `Box: a set of objects that are shown together (e.g. the Uncertainty or Ambiguity box). The "Rules within each box" apply to it, and boxes are balanced against the pool.
 
@@ -209,15 +217,15 @@ Novelty: unique objects shown once each. Takes all remaining objects (tick "rest
 
 New draw for each participant: every participant gets their own assignment. Objects that have been in a condition least often are preferred, so across participants each object serves in each condition about equally often and stimulus effects average out.`,
   'participants': 'How many participant assignments to draw (participant 1, 2, …). Use the drop-down in the results panel to look at each one.',
-  'assignment seed': 'A number that fixes the draw. The same pool, settings and assignment seed always give the same assignment. 🎲 or "Draw again" picks a new one. Independent of the random seed of the stimuli (section 2).',
+  'assignment seed': 'A number that fixes the draw. The same pool, settings and assignment seed always give the same assignment. 🎲 or "Draw again" picks a new one. Independent of the random seed of the stimuli (section 1).',
   'rules within a box': 'Rules that every pair of objects in the same box must follow, so that the objects in a box are easy to tell apart. Switch each rule on or off. If the rules cannot all be met, an error explains what to relax.',
   'box:colour': 'No two objects in the same box have the same body colour. With 12 colours (default), a box can hold at most 12 objects under this rule.',
   'box:shape': 'No two objects in the same box have the same body shape (21 shapes available).',
   'box:dist': 'Any two objects in the same box differ in at least this many features (body shape + body colour + part types not shared). Default: 3.',
   'box:parts': 'No two objects in the same box share any part type (e.g. not both have a horn). Strict: with many parts per object it can be impossible.',
-  'balance': `Makes every box resemble the whole pool, and therefore each other, in its mix of body shapes, body colours and complexity (simple/complex), and gives the boxes a similar average similarity between their objects.
+  'balance': `Makes every box resemble the whole pool, and therefore each other, in its mix of body shapes and body colours, and gives the boxes a similar average similarity between their objects.
 
-This prevents, for example, the Uncertainty box getting mostly complex objects by chance while the Ambiguity box gets mostly simple ones. When off, objects are only checked against the rules within each box.`,
+This prevents, for example, one box getting mostly round shapes by chance. When off, objects are only checked against the rules within each box. The mix of simple and complex objects is set separately under "Draw from" (balanced across conditions).`,
   'nov:on': 'Puts the novelty objects in a presentation order in which consecutive stimuli follow the rules below. The order is listed in the "position" column of the assignment. Untick to keep a random order.',
   'nov:colour': 'Two novelty stimuli in a row never have the same body colour.',
   'nov:shape': 'Two novelty stimuli in a row never have the same body shape.',
@@ -240,7 +248,7 @@ If a sound would clip at this level, the app lowers the level for all sounds and
   'snd:codas': 'How a syllable ends: with ng, m, f, s, p, k, or with the vowel. To get only open syllables such as "wa" or "dee", untick everything except "none".',
   'snd:melodies': 'The pitch pattern: rising (up, like a question), falling (down), rise-fall (up then down), fall-rise (down then up), or level (nearly flat). Each melody is used about equally often.',
   'zip': 'Adds a "Condition sets" folder to the ZIP with assignment.csv (one row per participant, condition, object and view, with the image file name, and the sound file name if sounds are on) and checks.json (rules used and rule checks).',
-  'condsets': `The conditions drawn with the rules from section 1, one row per condition. Green = all rules met; red = rule violations or order breaks.
+  'condsets': `The conditions drawn with the rules from section 2, one row per condition. Green = all rules met; red = rule violations or order breaks.
 
 "Mean distance" is the average feature distance between the objects of that condition (higher = more different). Click a thumbnail to inspect the object. "Draw again" makes a new draw; "Download assignment" saves it as a CSV.`,
 };

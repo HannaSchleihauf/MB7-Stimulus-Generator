@@ -37,14 +37,14 @@ and renders it from the chosen viewpoints.
 
 **Pool first, conditions second.** The app works in two separate steps:
 
-1. **The pool.** Sections 2–11 define a fixed pool of stimuli (by default 200
+1. **The pool.** Section 1 (and the optional sections 3–11) define a fixed pool of stimuli (by default 200
    objects). Every object is rendered in every view (by default 5: the
    original view and 15° and 30° to each side) and in every version (Social,
    Non-social, Scrambled).
-2. **The condition sets.** Section 1 then *samples* from this pool: which
+2. **The condition sets.** Section 2 then *draws* from this pool: which
    objects go into the Familiar, Uncertainty, Ambiguity and Novelty conditions,
    and in which views they are shown. The rules (different colours in a box,
-   balance between boxes, …) only affect this sampling. Changing section 1
+   balance between boxes, …) only affect this draw. Changing section 2
    never changes the stimuli themselves.
 
 This way, one archived stimulus set can serve all participants and later
@@ -75,11 +75,11 @@ continuous features (sizes, bend, …) are **not** counted.
 
 | Area | What it shows |
 |---|---|
-| **Left panel** | All settings, in ten sections (explained below): 1 Condition sets and 2 How many stimuli at the top, then *Fine-tuning (optional)*. Changes take effect immediately. |
-| **Condition sets** (top right) | One row of thumbnails per condition (Familiar, Uncertainty, Ambiguity, Novelty), with rule checks. See section 1. |
+| **Left panel** | All settings, in eleven sections (explained below): 1 How many stimuli and 2 Condition sets at the top, then *Fine-tuning of the stimuli (optional)*. Changes take effect immediately. |
 | **3D preview** | The selected object. Drag to rotate it. The buttons switch between *Non-social*, *Social* and *Scrambled*; the drop-down shows each view. *reset view* returns to the camera used for export. Next to it is a text description of the object. |
 | **Status line** | Number of objects and images, and for each group the smallest, largest and mean feature distance between its objects. **Yellow boxes** are warnings (the set was made, but a constraint could not be met fully). **Red boxes** are errors (no set can be made with these settings). |
-| **Thumbnails** | The first 60 objects in the first view (Social version if selected). Click one to show it in the 3D preview. Hover to see its features. |
+| **Thumbnails** | The first 60 objects of the pool in the first view (Social version if selected), in a scrollable box. Click one to show it in the 3D preview. Hover to see its features. |
+| **Condition sets** (below the thumbnails) | One row of thumbnails per condition (Familiar, Uncertainty, Ambiguity, Novelty), with rule checks. See section 2. |
 | **Bottom bar** | Generate, cancel, export and progress. |
 
 Every setting, body shape, part type and position has a small **ⓘ button**.
@@ -99,80 +99,10 @@ Default values are shown in brackets.
 (100 simple, 100 complex) and split them into Familiar (1), Uncertainty (10),
 Ambiguity (10) and Novelty (the rest), with a new draw for each of 20
 participants. Sections 1 and 2 are open by default. Sections 3–11 are grouped
-under **Fine-tuning (optional)**; open them only to change details.
+under **Fine-tuning of the stimuli (optional)**; open them only to change
+details.
 
-### 1 · Condition sets
-
-This section samples the conditions of the experiment from the stimulus pool,
-for example 1 Familiar object, 10 objects in the Uncertainty box, 10 in the
-Ambiguity box, and the rest for Novelty. The pool itself (sections 2–11) is not
-changed by anything in this section, so you can draw new condition sets as
-often as you like without re-rendering: *Download assignment (CSV)* in the results panel
-gives a new `assignment.csv` that refers to the image files you already have. **Within one participant, every
-object is used in only one condition.** The result appears in the main area
-(at the top of the page), with one row of thumbnails per condition and green or
-red checks.
-
-**Condition table**: one row per condition. *+ add condition* adds a row and ×
-removes one.
-
-| Column | Meaning |
-|---|---|
-| **condition** | Name (e.g. Uncertainty). Names must be different. |
-| **type** | *box*: a set of objects shown together. The box rules and balancing below apply. *familiar*: the object shown repeatedly. *novelty*: unique objects shown once each. |
-| **objects** | How many objects the condition gets. For novelty, tick **rest** to give it every object not used elsewhere. |
-| **views** | Which views (section 9) are listed for this condition: *all views* (e.g. the familiar object from several angles), *first view*, or one specific view. |
-
-| Setting | Meaning | Default |
-|---|---|---|
-| **assignment** | *Same for all participants*: one draw for everybody. *New draw for each participant*: everybody gets their own assignment. Objects that have been in a condition least often are preferred, so across participants each object serves in each condition about equally often. | new draw per participant |
-| **participants** | Number of participant assignments. The drop-down in the results panel shows each one. | 20 |
-| **assignment seed** | Fixes the draw (independent of the stimulus seed). 🎲 or *Draw again* makes a new draw. | 1 |
-
-**Rules within each box**: every pair of objects in the same box must follow
-the ticked rules, so the objects in a box are easy to tell apart.
-
-| Rule | Meaning | Default |
-|---|---|---|
-| different body colours | No two objects in a box share a body colour. With 12 colours (default), a box can hold at most 12 objects. | on |
-| different body shapes | No two objects in a box share a body shape (21 shapes). | on |
-| minimum feature distance | Any two objects in a box differ in at least this many features. | on, 3 |
-| no shared part types | No two objects in a box share any part type. Strict. | off |
-
-**Balance between boxes** [on]: every box gets the same mix of body shapes,
-body colours and complexity (simple/complex) as the whole pool, and the boxes
-get a similar average similarity between their objects. This prevents, for
-example, one box getting mostly complex objects by chance. The results panel
-shows the complexity mix and the mean distance for each box.
-
-**Novelty order** [on]: puts the novelty objects in a presentation order in
-which consecutive stimuli *differ in body colour* [on], *differ in body shape*
-[off], and/or *are at least N features apart* [off]. The order is listed in
-the *position* column of the assignment.
-
-**Familiar object**: *clearly different from all box objects* [on, 3]: the
-familiar object differs from every box object in at least this many features.
-Its views are chosen in the condition table.
-
-**Include the assignment in the ZIP** [on]: adds a `Condition sets` folder to
-the download (see below).
-
-**Results panel**
-
-* *participant* drop-down: look at each participant's assignment.
-* *Across participants …*: how often each object was used in each condition
-  (e.g. "Uncertainty: 0–2×, 191 different objects").
-* Per condition: *rules ✓* / *rule violations*, *mean distance* (average
-  feature distance within the condition), the simple/complex mix, *≥ N
-  features from every box object* (familiar), and *order rules ✓* / *order
-  breaks* (novelty).
-* *Draw again*: new draw. *Download assignment (CSV)*: saves the assignment.
-* Click a thumbnail to inspect the object in the 3D preview.
-
-If the rules cannot all be met, a red message says what to relax (smaller
-boxes, fewer rules, lower minimum distance, more shapes or colours).
-
-### 2 · How many stimuli
+### 1 · How many stimuli
 
 **design**: choose one of two ways to build the set.
 
@@ -240,6 +170,91 @@ is identical to the prototype.
   42 objects, every shape appears twice. Best for counterbalancing.
 * **random**: each object draws independently, with probability proportional to
   the weights. Frequencies then vary by chance.
+
+### 2 · Condition sets (drawn from the stimuli)
+
+This section draws the conditions of the experiment from the stimuli made in
+section 1, for example 1 Familiar object, 10 objects in the Uncertainty box,
+10 in the Ambiguity box, and the rest for Novelty. The stimuli themselves are not
+changed by anything in this section, so you can draw new condition sets as
+often as you like without re-rendering: *Download assignment (CSV)* in the results panel
+gives a new `assignment.csv` that refers to the image files you already have. **Within one participant, every
+object is used in only one condition.** The result appears in the main area
+(below the thumbnails of the stimuli), with one row of thumbnails per condition
+and green or red checks.
+
+**Draw from**: which groups of stimuli the conditions use, with the number of
+objects in each group. Untick a group to leave it out, for example to draw only
+from the simple objects. All groups are still created and exported.
+
+**balanced across conditions** [on] (only when drawing from more than one
+group): every condition gets the same proportion of each group as the pool.
+With 100 simple and 100 complex objects, each box of 10 gets exactly 5 simple
+and 5 complex objects, and Novelty also gets half and half. With an odd box
+size (e.g. 5), the extra object alternates between the groups across boxes and
+participants (3/2, then 2/3). The single Familiar object alternates between the
+groups across participants (participant 1 simple, participant 2 complex, …).
+When off, objects are drawn regardless of group, so a box can by chance get,
+for example, 8 simple and 2 complex objects.
+
+**Condition table**: one row per condition. *+ add condition* adds a row and ×
+removes one.
+
+| Column | Meaning |
+|---|---|
+| **condition** | Name (e.g. Uncertainty). Names must be different. |
+| **type** | *box*: a set of objects shown together. The box rules and balancing below apply. *familiar*: the object shown repeatedly. *novelty*: unique objects shown once each. |
+| **objects** | How many objects the condition gets. For novelty, tick **rest** to give it every object not used elsewhere. |
+| **views** | Which views (section 9) are listed for this condition: *all views* (e.g. the familiar object from several angles), *first view*, or one specific view. |
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **assignment** | *Same for all participants*: one draw for everybody. *New draw for each participant*: everybody gets their own assignment. Objects that have been in a condition least often are preferred, so across participants each object serves in each condition about equally often. | new draw per participant |
+| **participants** | Number of participant assignments. The drop-down in the results panel shows each one. | 20 |
+| **assignment seed** | Fixes the draw (independent of the stimulus seed). 🎲 or *Draw again* makes a new draw. | 1 |
+
+**Rules within each box**: every pair of objects in the same box must follow
+the ticked rules, so the objects in a box are easy to tell apart.
+
+| Rule | Meaning | Default |
+|---|---|---|
+| different body colours | No two objects in a box share a body colour. With 12 colours (default), a box can hold at most 12 objects. | on |
+| different body shapes | No two objects in a box share a body shape (21 shapes). | on |
+| minimum feature distance | Any two objects in a box differ in at least this many features. | on, 3 |
+| no shared part types | No two objects in a box share any part type. Strict. | off |
+
+**Balance between boxes (body shapes, colours, similarity)** [on]: every box
+gets the same mix of body shapes and body colours as the whole pool, and the
+boxes get a similar average similarity between their objects. The mix of simple
+and complex objects is set under *Draw from* (above). The results panel shows
+the group mix and the mean distance for each condition.
+
+**Novelty order** [on]: puts the novelty objects in a presentation order in
+which consecutive stimuli *differ in body colour* [on], *differ in body shape*
+[off], and/or *are at least N features apart* [off]. The order is listed in
+the *position* column of the assignment.
+
+**Familiar object**: *clearly different from all box objects* [on, 3]: the
+familiar object differs from every box object in at least this many features.
+Its views are chosen in the condition table.
+
+**Include the assignment in the ZIP** [on]: adds a `Condition sets` folder to
+the download (see below).
+
+**Results panel**
+
+* *participant* drop-down: look at each participant's assignment.
+* *Across participants …*: how often each object was used in each condition
+  (e.g. "Uncertainty: 0–2×, 191 different objects").
+* Per condition: *rules ✓* / *rule violations*, *mean distance* (average
+  feature distance within the condition), the simple/complex mix, *≥ N
+  features from every box object* (familiar), and *order rules ✓* / *order
+  breaks* (novelty).
+* *Draw again*: new draw. *Download assignment (CSV)*: saves the assignment.
+* Click a thumbnail to inspect the object in the 3D preview.
+
+If the rules cannot all be met, a red message says what to relax (smaller
+boxes, fewer rules, lower minimum distance, more shapes or colours).
 
 ### 3 · Body shapes
 
@@ -334,7 +349,7 @@ value* 0 for body bend and taper if you want straight bodies.
 
 * **Non-social**: the object without a face.
 * **Social (eyes)**: two eyes side by side on the front, in a face-like
-  arrangement, plus a mouth below them if *face* (section 2) is *eyes +
+  arrangement, plus a mouth below them if *face* (section 1) is *eyes +
   mouth*.
 * **Scrambled**: the *same face elements* (same size, colour and shading) on
   the front, but placed so they do not form a face: one eye low on one side,
@@ -357,7 +372,7 @@ percent darker overall, to make up for the light the face adds. With *per object
 If the requested spot is not on a visible, front-facing part of the body (for
 example on a narrow pyramid tip), the eye moves to the nearest suitable spot.
 
-**Mouth** (only shown when *face* in section 2 is *eyes + mouth*): a dark,
+**Mouth** (only shown when *face* in section 1 is *eyes + mouth*): a dark,
 curved line below the eyes, the same colour as the pupils.
 
 | Setting | Meaning | Default |
@@ -389,7 +404,7 @@ eyes, or the whole face moves up or down on the body until it fits.
 For pupillometry, every image should have the same mean luminance. The app
 achieves this by making each object slightly brighter or darker, like a camera
 exposure change; the background stays untouched. Matching is switched on and
-off in section 2 (*luminance matching*, on by default).
+off in section 1 (*luminance matching*, on by default).
 
 **mode**
 
@@ -417,7 +432,7 @@ display with a photometer.
 
 ### 11 · Sounds
 
-Only used when *sounds* is ticked in section 2. Every object then gets **its
+Only used when *sounds* is ticked in section 1. Every object then gets **its
 own made-up syllable**, such as "wa", "uf", "boing", "dee" or "shaus". All views
 and all versions (Social, Non-social, Scrambled) of one object share its
 sound. Click an object and press **▶ sound** in the preview to listen.
@@ -478,7 +493,7 @@ check it with a sound level meter at the infant's position.
 | `metrics.csv` | One row per image (columns below). |
 | `summary.json` | Overall checks: luminance range, target, number of images with clipping or touching the border, feature-distance summary and warnings. |
 | `failed.txt` | Only present if some objects could not be built; lists them with the reason. |
-| `Condition sets/assignment.csv` | If section 1 is used: one row per participant, condition, object and view, with columns `participant, condition, type, position, object_id, group, body_shape, body_color, view, file` (and `sound_file` with sounds on). `file` is the image name to load from the Non-social, Social or Scrambled folder; `sound_file` is in `Sounds/`. |
+| `Condition sets/assignment.csv` | If section 2 is used: one row per participant, condition, object and view, with columns `participant, condition, type, position, object_id, group, body_shape, body_color, view, file` (and `sound_file` with sounds on). `file` is the image name to load from the Non-social, Social or Scrambled folder; `sound_file` is in `Sounds/`. |
 | `Sounds/` | Only with sounds on: `<object ID>.wav`, one per object (44.1 kHz, 16-bit, mono). |
 | `sounds.csv` | Only with sounds on: per sound the syllable, start sound, vowel, end sound, melody, start pitch, duration, loudness (dBFS RMS), peak level and sha256. |
 | `Condition sets/checks.json` | The rules that were used, and the rule and balance checks for every participant. |
@@ -504,8 +519,8 @@ check it with a sound level meter at the infant's position.
 ## Recipes
 
 **A standard set: 100 simple and 100 complex objects, split into conditions**
-This is the default. Check the condition sets at the top, then click
-*Generate & download ZIP*.
+This is the default. Check the stimuli and, below them, the condition sets,
+then click *Generate & download ZIP*.
 
 **Vary only the parts, keep the body constant**
 Section 3: tick only one shape. Section 6: tick only one colour. In the groups
@@ -529,13 +544,22 @@ from its `summary.json` into section 10 for all later batches, change only the
 seed (or the counts), and keep everything else the same.
 
 **Splitting the pool into Familiar / Uncertainty / Ambiguity / Novelty**
-Section 1 with the default table (1 / 10 / 10 / rest). Choose *new draw for
+Section 2 with the default table (1 / 10 / 10 / rest). Choose *new draw for
 each participant*, set the number of participants, tick the rules you want,
 check the results panel, and download the assignment (or include it in the ZIP).
 
+**Conditions with only simple (or only complex) objects**
+Section 2, *Draw from*: untick *complex* (or *simple*). Both groups are still
+created and exported, so you can switch later without re-rendering.
+
+**Simple and complex objects mixed equally in every condition**
+Section 2, *Draw from*: tick both groups and *balanced across conditions* (the
+default). Each box of 10 then has 5 simple and 5 complex objects.
+
 **Counterbalancing stimuli across conditions**
-Use `features.csv` to sort objects by body shape, body colour or part types,
-then assign them so that each condition gets a similar mix. `distances.csv`
+Section 2 does this automatically (*balanced across conditions*, *Balance
+between boxes*, a new draw per participant). For your own checks, use
+`features.csv` to sort objects by body shape, body colour or part types. `distances.csv`
 lets you check how similar the objects within each condition are.
 
 ---

@@ -202,9 +202,7 @@ function renderSettings() {
       check('families.mutable.bodyShape', 'body shape', null, ''), check('families.mutable.bodyColor', 'body colour', null, ''), check('families.mutable.partType', 'part types', null, '')));
 
   root.append(
-    conditionSection(),
-
-    section('2 · How many stimuli', true,
+    section('1 · How many stimuli', true,
       el('div', { class: 'row' },
         field('design', select('mode', [['pool', 'unique objects (pool)'], ['families', 'similarity families']], renderSettings)),
         field('random seed', el('span', { class: 'seed' }, numInput('seed', { int: true, min: 1 }),
@@ -218,7 +216,9 @@ function renderSettings() {
           onchange: e => { S.luminance.on = e.target.checked; changed(); renderSettings(); } }), 'all images equally bright')), 'details in section 10')),
       field('how feature values are drawn', select('sampling', [['balanced', 'balanced — each value used about equally often (respecting weights)'], ['weighted', 'random — independent draws with probability ∝ weight']]))),
 
-    el('div', { class: 'divider' }, el('b', {}, 'Fine-tuning (optional)'), el('span', { class: 'hint' }, 'The defaults give very diverse stimuli. Open a section only to change details.')),
+    conditionSection(),
+
+    el('div', { class: 'divider' }, el('b', {}, 'Fine-tuning of the stimuli (optional)'), el('span', { class: 'hint' }, 'The defaults give very diverse stimuli. Open a section only to change details.')),
 
     section('3 · Body shapes', false, el('p', { class: 'hint' }, 'Tick the shapes to use; the number is the relative weight. Ticking only one shape keeps the body constant.'),
       weightTable('bodies', BODIES, null, 'body:')),
@@ -252,7 +252,7 @@ function renderSettings() {
         field('mouth width', numInput('mouth.width', { min: 0.05, max: 1, step: 0.01 }), 'world units'),
         field('mouth distance', numInput('mouth.gap', { min: 0.05, max: 1, step: 0.01 }), 'below the eyes'),
         field('mouth smile', numInput('mouth.smile', { min: -1, max: 1, step: 0.1 }), '1 smile · 0 straight · −1 frown'),
-        field('mouth thickness', numInput('mouth.thickness', { min: 0.01, max: 0.1, step: 0.005 }))) : el('p', { class: 'hint' }, 'To add a mouth, set “face” to eyes + mouth in section 2.')),
+        field('mouth thickness', numInput('mouth.thickness', { min: 0.01, max: 0.1, step: 0.005 }))) : el('p', { class: 'hint' }, 'To add a mouth, set “face” to eyes + mouth in section 1.')),
 
     section('9 · Views, camera and image', false,
       field('views (name: degrees)', el('input', { class: 'txt wide', value: S.views.map(v => `${v.name}: ${v.yaw}`).join(', '),
@@ -273,7 +273,7 @@ function renderSettings() {
     ),
 
     section('10 · Luminance matching', false,
-      S.luminance.on === false ? el('p', { class: 'hint' }, 'Luminance matching is off: images keep their natural brightness. Switch it on in section 2 (“luminance matching”).') : null,
+      S.luminance.on === false ? el('p', { class: 'hint' }, 'Luminance matching is off: images keep their natural brightness. Switch it on in section 1 (“luminance matching”).') : null,
       field('mode', select('luminance.mode', [['per-image', 'all images exactly equal (every object, view and version on target)'], ['per-object-view', 'per object & view (Social and Non-social identical outside the face)']])),
       field('target mean relative luminance', el('input', { class: 'txt', value: S.luminance.target,
         onchange: e => { const t = e.target.value.trim(); S.luminance.target = t === 'auto' || t === '' ? 'auto' : parseFloat(t); changed(); } }),
@@ -281,7 +281,7 @@ function renderSettings() {
 
     section('11 · Sounds', false,
       el('p', { class: 'hint' }, S.sound.on ? 'Every object gets its own made-up syllable (like “wa”, “uf”, “boing”); all views and versions of an object share it. Click an object and press ▶ to listen.'
-        : 'Sounds are off. Switch them on in section 2 (“one unique sound per object”).'),
+        : 'Sounds are off. Switch them on in section 1 (“one unique sound per object”).'),
       el('div', { class: 'row' },
         field('sound duration (s)', numInput('sound.duration', { min: 0.3, max: 2, step: 0.05 }), 'all sounds equally long'),
         field('lowest pitch (Hz)', numInput('sound.f0min', { min: 80, max: 600, step: 10 })),
@@ -314,8 +314,16 @@ function conditionSection() {
       el('td', {}, el('button', { class: 'x', title: 'remove condition', onclick: () => { A.conditions.splice(i, 1); changed(); renderSettings(); } }, '×')))));
   const sub = (...kids) => el('div', { class: 'subrules' }, ...kids);
   const withNum = (chk, path) => el('span', { class: 'checkwrap' }, chk, numInput(path, { min: 0, int: true, cls: 'tiny' }));
-  return section('1 · Condition sets', true,
-    el('p', { class: 'hint' }, 'The stimulus pool (section 2) is generated first, with every object in every view. This section then samples from that fixed pool: changing it never changes the stimuli, only which ones go to which condition. Within one participant, every object is used in only one condition. Results appear at the top of the page.'),
+  const gnames = S.mode === 'pool' ? S.groups.map(g => g.name) : ['family'];
+  const gcount = g => S.mode === 'pool' ? (S.groups.find(x => x.name === g)?.count ?? 0) : null;
+  const nSel = gnames.filter(g => A.groups[g] !== false).length;
+  return section('2 · Condition sets (drawn from the stimuli)', true,
+    el('p', { class: 'hint' }, 'The stimuli from section 1 are created first, with every object in every view. This section then draws from them: changing it never changes the stimuli, only which ones go to which condition. Within one participant, every object is used in only one condition. Results appear below the stimuli on the right.'),
+    el('div', { class: 'rulebox' },
+      el('div', { class: 'rulehead' }, el('b', {}, 'Draw from'), infoBtn('draw from', 'Draw from')),
+      el('div', { class: 'row' }, gnames.map(g => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: A.groups[g] !== false,
+        onchange: e => { A.groups[g] = e.target.checked; changed(); renderSettings(); } }), gcount(g) !== null ? `${g} (${gcount(g)})` : g))),
+      nSel > 1 ? check('assign.balanceGroups', `balanced across conditions (every condition gets the same proportion of ${gnames.filter(g => A.groups[g] !== false).join(' and ')} objects)`, null, 'balance groups', 'Balanced across conditions') : null),
     table,
     el('button', { onclick: () => { A.conditions.push({ name: 'Condition' + (A.conditions.length + 1), role: 'box', count: 5, rest: false, views: 'first' }); changed(); renderSettings(); } }, '+ add condition'),
     el('div', { class: 'row' },
@@ -329,7 +337,7 @@ function conditionSection() {
       check('assign.box.diffBodyShape', 'different body shapes', null, 'box:shape'),
       withNum(check('assign.box.minDistanceOn', 'minimum feature distance', null, 'box:dist'), 'assign.box.minDistance'),
       check('assign.box.noSharedPartTypes', 'no shared part types', null, 'box:parts')),
-    el('div', { class: 'rulebox' }, check('assign.balance', 'Balance between boxes', null, 'balance')),
+    el('div', { class: 'rulebox' }, check('assign.balance', 'Balance between boxes (body shapes, colours, similarity)', null, 'balance', 'Balance between boxes')),
     el('div', { class: 'rulebox' },
       check('assign.novelty.orderOn', 'Novelty order: consecutive stimuli must …', null, 'nov:on', 'Novelty order'),
       sub(check('assign.novelty.diffBodyColor', 'differ in body colour', null, 'nov:colour'),
@@ -433,7 +441,7 @@ function updateDesign() {
   const nImgs = design.objects.length * S.views.length * nConds;
   $('#stats').replaceChildren(
     infoBtn('stats', 'Status line'),
-    el('b', {}, `${design.objects.length} objects → ${nImgs} images`),
+    el('b', {}, `Stimuli: ${design.objects.length} objects → ${nImgs} images`),
     ` (${S.views.length} views × ${nConds} conditions)`, design.sounds ? el('b', {}, ` + ${design.objects.length} sounds`) : '',
     ...Object.entries(ds).map(([g, d]) => el('span', { class: 'pill' }, d.min !== undefined
       ? `${g}: n=${d.n}, feature distance ${d.min}–${d.max} (mean ${d.mean.toFixed(2)})` : `${g}: n=${d.n}`)));
@@ -740,7 +748,7 @@ Files
   metrics.csv     per image: luminance, object area, RMS contrast, clipping, bounding box, sha256
   summary.json    overall checks
   Condition sets/ assignment.csv (participant, condition, type, position, object, view, file)
-                  and checks.json (rules used, rule checks, balance) — if section 1 was used
+                  and checks.json (rules used, rule checks, balance) — if section 2 was used
 ${sm.sounds ? `  Sounds/         <id>.wav — one unique sound per object (all its views and versions share it);
                   ${sm.sounds.duration_s} s, 44.1 kHz, 16-bit mono, all at ${sm.sounds.loudness_dbfs_rms} dBFS RMS
   sounds.csv      per sound: syllable, onset, vowel, ending, melody, start pitch, loudness, peak, sha256

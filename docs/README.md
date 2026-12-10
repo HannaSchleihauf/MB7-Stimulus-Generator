@@ -17,14 +17,15 @@ That is why it can be hosted for free on GitHub Pages.
 
 A full explanation of every setting is in the **[user guide](GUIDE.md)**.
 
-1. **Section 1 (Condition sets):** how the pool is split into conditions
-   (default: Familiar 1, Uncertainty 10, Ambiguity 10, Novelty = the rest; a
-   new draw for each of 20 participants), with switchable rules. Results
-   appear at the top of the page.
-2. **Section 2 (How many stimuli):** groups of objects (default: 100 simple
+1. **Section 1 (How many stimuli):** groups of objects (default: 100 simple
    with 2 parts + 100 complex with 5 parts) or similarity families; switches for
    the **face** (eyes only, or eyes + mouth) and for **sounds** (one unique
    made-up syllable per object, off by default).
+2. **Section 2 (Condition sets):** how the conditions are drawn from the stimuli
+   (default: Familiar 1, Uncertainty 10, Ambiguity 10, Novelty = the rest; a
+   new draw for each of 20 participants), with switchable rules, a choice of
+   groups to draw from (simple, complex or both) and whether the groups are
+   balanced across conditions. Results appear below the stimuli.
 3. **Sections 3–11 (Fine-tuning, optional):** body shapes, part types,
    attachment positions, colours, distributions for proportions/bend/taper and
    part shape, face and conditions, views and image size, luminance matching,
@@ -35,7 +36,7 @@ A full explanation of every setting is in the **[user guide](GUIDE.md)**.
 5. **Generate & download ZIP.** 200 objects × 5 views × 3 versions (3000
    images) take about 3–6 minutes on a recent laptop.
 
-The pool (sections 2–11) and the condition sets (section 1) are separate: the
+The stimuli (section 1 and sections 3–11) and the condition sets (section 2) are separate: the
 condition sets only *sample* from the fixed pool, so new assignments can be
 drawn later without re-rendering any images.
 
@@ -70,7 +71,7 @@ number of part types the two objects do not share.
    exposure change and leaves the background untouched. This brings each image's
    mean relative luminance to one target value.
 
-Matching is switched on or off in section 2 (on by default). By default every
+Matching is switched on or off in section 1 (on by default). By default every
 image (all objects, views and versions) is matched exactly to one target, so
 the Social image of an object is a few percent darker than its Non-social image,
 which makes up for the light the face adds. Alternatively, *per object & view*
